@@ -115,7 +115,7 @@ function isiFormProfil(u: User, p: Profil | null) {
   (f.elements.namedItem('setuju') as HTMLInputElement).checked = p?.setujuPemasaran ?? false;
   (f.elements.namedItem('wali') as HTMLInputElement).checked = p?.izinWali ?? false;
   const btn = $<HTMLButtonElement>('[data-simpan]');
-  btn.textContent = p ? btn.dataset.ubah! : btn.dataset.baru!;
+  btn.textContent = p ? btn.dataset.labelUbah! : btn.dataset.labelBaru!;
 }
 
 $<HTMLFormElement>('[data-form-profil]').addEventListener('submit', (ev) => {
@@ -146,7 +146,7 @@ $<HTMLFormElement>('[data-form-profil]').addEventListener('submit', (ev) => {
   });
 });
 
-$<HTMLButtonElement>('[data-ubah]').addEventListener('click', () => {
+$<HTMLButtonElement>("button[data-ubah]").addEventListener('click', () => {
   if (auth.currentUser) { isiFormProfil(auth.currentUser, profilAda); tampil('profil'); }
 });
 

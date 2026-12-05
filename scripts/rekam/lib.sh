@@ -37,7 +37,16 @@ ikuti() {  # Gazebo camera follows the robot; $1 offset "x y z" (world frame), $
 FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 label() { echo "drawtext=fontfile=$FONT:text='$1':x=14:y=12:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=7"; }
 rekam() {  # $1 output, $2 seconds, $3 left label, $4 right label
-  local GH=$((H-48)) RH=$((H-92))
-  ffmpeg -y -loglevel error -f x11grab -draw_mouse 0 -framerate 12 -video_size ${W}x${GH} -i :99+0,48     -f x11grab -draw_mouse 0 -framerate 12 -video_size $((W-32))x${RH} -i :98+16,62     -filter_complex "[0]$(label "${3:-Gazebo}")[a];[1]scale=${W}:${GH},$(label "${4:-RViz2}")[b];[a][b]hstack"     -t $2 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p $1
+  local GH=$((H-48))
+  # right screen crop: RViz chrome by default; KANAN="x y w h" for a bare window (image viewer)
+  read rx ry rw rh <<< "${KANAN:-16 62 $((W-32)) $((H-92))}"
+  ffmpeg -y -loglevel error \
+    -f x11grab -draw_mouse 0 -framerate 12 -video_size ${W}x${GH} -i :99+0,48 \
+    -f x11grab -draw_mouse 0 -framerate 12 -video_size ${rw}x${rh} -i :98+$rx,$ry \
+    -filter_complex "[0]$(label "${3:-Gazebo}")[a];[1]scale=${W}:${GH},$(label "${4:-RViz2}")[b];[a][b]hstack" \
+    -t $2 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p $1
+}
+lihat() {  # $1 image topic → full-window viewer on :98
+  env $VIRT DISPLAY=:98 python3 $ALAT/lihat_gambar.py $1 $W $((H-48)) > $OUT/lihat.log 2>&1 &
 }
 foto() { DISPLAY=:99 import -window root $OUT/$1_gz.png; DISPLAY=:98 import -window root $OUT/$1_rviz.png; }

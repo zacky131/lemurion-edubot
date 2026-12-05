@@ -8,7 +8,8 @@ Situs belajar robotika dari **Lemurion Robotics**: kursus *Lab Robotika Tanpa La
   disimpan di Firestore dan hanya bisa dibaca pengguna yang sudah masuk, memverifikasi email,
   dan mengisi profil.
 
-Dibangun dengan [Astro](https://astro.build) sebagai situs statis; di-hosting di Cloudflare Pages.
+Dibangun dengan [Astro](https://astro.build) sebagai situs statis; di-hosting di Firebase Hosting:
+https://lemurion-edubot.web.app
 
 ## Susunan folder
 
@@ -37,7 +38,7 @@ npm run build          # hasil ke dist/
 |---|---|
 | `npm run aturan` | Kirim `firestore.rules` ke Firebase |
 | `npm run unggah-konten` | Render teks terkunci dan unggah ke Firestore (`-- --cek` = hanya cek ukuran) |
-| `npm run deploy` | build + unggah konten + kirim `dist/` ke Cloudflare Pages |
+| `npm run deploy` | build + unggah konten + kirim situs dan aturan ke Firebase Hosting/Firestore |
 | `npm run ekspor-pengguna` | CSV pengguna yang **setuju** menerima email info (untuk alat email marketing) |
 
 `unggah-konten` dan `ekspor-pengguna` butuh kunci *service account* Firebase di

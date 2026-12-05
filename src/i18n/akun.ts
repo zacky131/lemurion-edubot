@@ -55,7 +55,7 @@ export const teksAkun = {
     pemasaranTidak: 'Tidak menerima email info',
     peranLabel: {
       mahasiswa: 'Mahasiswa',
-      pelajar: 'Pelajar SMP/SMA/SMK atau sederajat',
+      pelajar: 'Pelajar SMA/SMK atau sederajat',
       guru: 'Guru / dosen',
       'pembina-ekskul': 'Pembina ekstrakurikuler',
       'tim-robot': 'Anggota tim robot (KRI/KRAI/KRTI)',
@@ -116,7 +116,7 @@ export const teksAkun = {
     pemasaranTidak: 'No info emails',
     peranLabel: {
       mahasiswa: 'University student',
-      pelajar: 'Junior/senior high school student (or equivalent)',
+      pelajar: 'Senior high / vocational school student (or equivalent)',
       guru: 'Teacher / lecturer',
       'pembina-ekskul': 'Extracurricular club advisor',
       'tim-robot': 'Robot team member (KRI/KRAI/KRTI)',

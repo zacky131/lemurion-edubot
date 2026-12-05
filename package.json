@@ -13,8 +13,9 @@
     "prebuild": "node scripts/salin-gambar.mjs",
     "unggah-konten": "tsx scripts/unggah-konten.ts",
     "ekspor-pengguna": "tsx scripts/ekspor-pengguna.ts",
+    "uji-kunci": "tsx scripts/uji-kunci.ts",
     "aturan": "firebase deploy --only firestore:rules --project lemurion-edubot",
-    "deploy": "npm run build && npm run unggah-konten && npx wrangler pages deploy dist --project-name lemurion-edubot"
+    "deploy": "npm run build && npm run unggah-konten && firebase deploy --only hosting,firestore:rules --project lemurion-edubot"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

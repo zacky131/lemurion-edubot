@@ -1,9 +1,10 @@
 # CLAUDE.md — lemurion-edubot (public website repo)
 
 Website of **Lemurion Edubot** (a product of Lemurion Robotics) for the course "Lab Robotika
-Tanpa Lab". Astro 7 static site, bilingual `/id/` + `/en/`, hosted on Cloudflare Pages
-(planned `lemurion-edubot.pages.dev`); Firebase project `lemurion-edubot` for Auth + Firestore
-(Jakarta, `asia-southeast2`, Spark/free plan).
+Tanpa Lab". Astro 7 static site, bilingual `/id/` + `/en/`. Everything is on Firebase project
+`lemurion-edubot` (Spark/free plan): Hosting (`lemurion-edubot.web.app`, author chose Firebase over
+Cloudflare for multiple custom domains per project and a future mobile app), Auth, Firestore
+(Jakarta, `asia-southeast2`). Spark hosting allows ~360 MB transfer/day: keep pages light.
 
 ## Rules
 - Lesson text is read from sibling repos (`../robotika-tanpa-lab` public, `../robotika-tanpa-lab-kursus`

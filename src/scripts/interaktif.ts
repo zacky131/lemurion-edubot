@@ -9,6 +9,10 @@ const WIDGETS: Record<string, () => Promise<{ mount: (el: HTMLElement) => void }
   'robot-3d': () => import('../widgets/robot3d'),
   turtlesim: () => import('../widgets/turtlesim'),
   'grafik-ros': () => import('../widgets/grafik-ros'),
+  terminal: () => import('../widgets/terminal'),
+  pid: () => import('../widgets/pid'),
+  slam: () => import('../widgets/slam'),
+  nav2: () => import('../widgets/nav2'),
 };
 
 const en = document.documentElement.lang === 'en';

@@ -84,7 +84,7 @@ export const modules: Module[] = [
   {
     no: '11', slug: '11-drone-px4', latihan: '11-terbang-persegi', kunci: true, stage: 4,
     title: { id: '(Bonus) Sekilas Otonomi Drone dengan PX4', en: '(Bonus) A Glimpse of Drone Autonomy with PX4' },
-    blurb: { id: 'Terbang otonom di simulasi.', en: 'Autonomous flight in simulation.' },
+    blurb: { id: 'Pengantar terbang otonom di simulasi. Kursus drone lengkap menyusul.', en: 'An intro to autonomous flight in simulation. A full drone course is coming.' },
   },
   {
     no: '★', kunci: true, stage: 4,

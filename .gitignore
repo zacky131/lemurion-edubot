@@ -7,3 +7,6 @@ public/gambar/
 pengguna-*.csv
 *-admin.json
 service-account*.json
+
+# donation QR source images (only public/dukung/qris.webp is published)
+/QRis_*

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import RobotBlueprint from '../../components/RobotBlueprint.astro';
 import Contact from '../../components/Contact.astro';
+import { donasiAktif } from '../../lib/donasi';
 import { langs, useT, type Lang } from '../../i18n/ui';
 import { modules, moduleUrl, SYLLABUS_PDF } from '../../lib/kurikulum';
 
@@ -127,6 +128,9 @@ const stats = lang === 'id'
       ))}
     </div>
     <p class="webinar"><span aria-hidden="true">📣</span> {t('home.webinar')}</p>
+    {donasiAktif && (
+      <p class="dukung-ajak"><span aria-hidden="true">☕</span> {t('home.support')} <a href={`/${lang}/dukung/`}>{t('home.support.link')} →</a></p>
+    )}
   </section>
 
   <section class="block wrap" id="pengajar" aria-labelledby="pengajar-h">

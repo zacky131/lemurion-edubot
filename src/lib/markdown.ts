@@ -171,6 +171,28 @@ function rehypeLesson(ctx: Ctx, out: Rendered) {
       ]);
     });
 
+    // Real simulation recordings: <!-- video: nama | caption --> → /video/nama.mp4 (+ .webp poster).
+    // preload="none": nothing is downloaded until the reader presses play (hosting quota).
+    visit(tree, 'comment', (node: Comment, index, parent) => {
+      const m = node.value.match(/^\s*video:\s*([\w-]+)\s*(?:\|\s*([\s\S]+?))?\s*$/);
+      if (!m || !parent || index === undefined) return;
+      const [, name, caption] = m;
+      parent.children[index] = el('figure', { className: ['video-sim'] }, [
+        el('video', {
+          controls: true, preload: 'none', playsInline: true, muted: true, loop: true,
+          poster: `/video/${name}.webp`, width: 1280, height: 538,
+        }, [
+          el('source', { src: `/video/${name}.mp4`, type: 'video/mp4' }),
+        ]),
+        el('figcaption', {}, [
+          el('span', { className: ['chip', 'chip-real'] }, [txt(ctx.lang === 'en' ? 'Real recording' : 'Rekaman nyata')]),
+          txt(' '),
+          // `code` in the caption becomes <code>
+          ...(caption ?? '').split('`').map((part, i) => (i % 2 ? el('code', {}, [txt(part)]) : txt(part))),
+        ]),
+      ]);
+    });
+
     // Images: private-repo images are copied to /gambar/
     visit(tree, 'element', (node) => {
       if (node.tagName !== 'img' || typeof node.properties.src !== 'string') return;

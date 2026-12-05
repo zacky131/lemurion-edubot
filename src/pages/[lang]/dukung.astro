@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, type Lang } from '../../i18n/ui';
+import { donasiAktif, QRIS_URL } from '../../lib/donasi';
+import { REPO } from '../../lib/kurikulum';
+
+export function getStaticPaths() {
+  // No QR image → no page (and no links to it).
+  return donasiAktif ? langs.map((lang) => ({ params: { lang } })) : [];
+}
+const lang = Astro.params.lang as Lang;
+const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
+const T = {
+  id: {
+    title: 'Dukung Lemurion Edubot',
+    eyebrow: 'Sepenuhnya sukarela',
+    lead: 'Semua modul di sini gratis, dan akan tetap gratis. Kalau kursus ini membantumu belajar dan kamu ingin ikut menjaga server serta membuat modul baru, kamu bisa mentraktir secangkir kopi lewat QRIS. Berapa pun nilainya.',
+    noPressure: 'Tidak ada fitur yang terkunci untuk donatur, dan tidak berdonasi sama sekali juga tidak apa-apa.',
+    scan: 'Pindai dengan aplikasi bank atau e-wallet apa pun yang mendukung QRIS (GoPay, OVO, DANA, ShopeePay, m-banking).',
+    phone: 'Membuka dari HP? Simpan gambarnya, lalu pilih “unggah dari galeri” di menu QRIS aplikasimu.',
+    save: 'Simpan gambar QR',
+    to: 'Penerima: Muhammad Zacky Asy\'ari · Lemurion Edubot',
+    otherTitle: 'Cara lain mendukung (gratis)',
+    other: [
+      ['Bagikan kursus ini', 'ke teman, grup kelas, tim robot, atau guru ekskul-mu.'],
+      ['Beri bintang di GitHub', 'supaya repo kursusnya lebih mudah ditemukan.', REPO],
+      ['Laporkan salah ketik atau bug', 'lewat GitHub Issues: membantu pembelajar berikutnya.', `${REPO}/issues`],
+      ['Ikuti di LinkedIn', 'untuk kabar modul baru dan webinar gratis.', LINKEDIN],
+    ],
+    thanks: 'Terima kasih sudah belajar di sini. 🙏',
+    back: '← Kembali belajar',
+  },
+  en: {
+    title: 'Support Lemurion Edubot',
+    eyebrow: 'Entirely optional',
+    lead: 'Every module here is free and will stay free. If the course helped you and you would like to help keep the servers running and new modules coming, you can buy us a coffee via QRIS. Any amount is welcome.',
+    noPressure: 'Nothing is locked behind a donation, and not donating at all is perfectly fine.',
+    scan: 'Scan with any bank or e-wallet app that supports QRIS (Indonesia: GoPay, OVO, DANA, ShopeePay, mobile banking).',
+    phone: 'On your phone? Save the image, then choose “upload from gallery” in your app’s QRIS menu.',
+    save: 'Save QR image',
+    to: 'Recipient: Muhammad Zacky Asy\'ari · Lemurion Edubot',
+    otherTitle: 'Other ways to help (free)',
+    other: [
+      ['Share the course', 'with friends, your class group, robot team, or club teacher.'],
+      ['Star it on GitHub', 'so the course repo is easier to find.', REPO],
+      ['Report a typo or bug', 'via GitHub Issues: it helps the next learner.', `${REPO}/issues`],
+      ['Follow on LinkedIn', 'for new modules and free webinars.', LINKEDIN],
+    ],
+    thanks: 'Thank you for learning here. 🙏',
+    back: '← Back to learning',
+  },
+}[lang];
+---
+<Base lang={lang} title={T.title} description={T.lead}>
+  <article class="dukung wrap">
+    <div class="dukung-teks prose">
+      <p class="eyebrow">{T.eyebrow}</p>
+      <h1>{T.title}</h1>
+      <p class="lead">{T.lead}</p>
+      <p>{T.noPressure}</p>
+
+      <h2>{T.otherTitle}</h2>
+      <ul class="dukung-lain">
+        {T.other.map(([a, b, href]) => (
+          <li>{href ? <a href={href} target="_blank" rel="noopener"><strong>{a}</strong></a> : <strong>{a}</strong>} {b}</li>
+        ))}
+      </ul>
+      <p>{T.thanks}</p>
+      <p><a href={`/${lang}/`}>{T.back}</a></p>
+    </div>
+
+    <aside class="dukung-qr" aria-label="QRIS">
+      <img src={QRIS_URL} alt="QRIS — Lemurion Edubot" width="435" height="680" loading="lazy" decoding="async" />
+      <p class="mono dukung-ke">{T.to}</p>
+      <p>{T.scan}</p>
+      <p class="dukung-hp">{T.phone}</p>
+      <a class="btn btn-ghost" href={QRIS_URL} download="QRIS-Lemurion-Edubot.webp">{T.save}</a>
+    </aside>
+  </article>
+</Base>

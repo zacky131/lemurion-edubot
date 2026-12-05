@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import { useT, type Lang } from '../i18n/ui';
 import { freeModules, REPO, SYLLABUS_PDF } from '../lib/kurikulum';
+import { donasiAktif } from '../lib/donasi';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
@@ -30,6 +31,7 @@ const t = useT(lang);
         <li><a href={`/${lang}/#pengajar`}>{t('nav.about')}</a></li>
         <li><a href={`/${lang}/akun/`}>{t('nav.account.label')}</a></li>
         <li><a href={`/${lang}/privasi/`}>{t('footer.privacy')}</a></li>
+        {donasiAktif && <li><a href={`/${lang}/dukung/`}>☕ {t('footer.support')}</a></li>}
       </ul>
     </div>
   </div>

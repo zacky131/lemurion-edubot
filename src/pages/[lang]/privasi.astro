@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
+---
+<Base lang={lang} title={lang === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy'}>
+  <article class="legal wrap prose">
+    {lang === 'id' ? (
+      <>
+        <p class="eyebrow">Lemurion Edubot</p>
+        <h1>Kebijakan Privasi</h1>
+        <p class="updated">Berlaku sejak 5 Desember 2026</p>
+
+        <p>Halaman ini menjelaskan data apa yang kami kumpulkan saat kamu memakai situs Lemurion Edubot,
+        untuk apa, dan bagaimana kamu mengendalikannya. Kami mengikuti Undang-Undang Nomor 27 Tahun 2022
+        tentang Pelindungan Data Pribadi (UU PDP).</p>
+
+        <h2>Siapa pengendali datanya</h2>
+        <p>Lemurion Edubot adalah produk Lemurion Robotics, dikelola oleh Muhammad Zacky Asy'ari.
+        Hubungi kami lewat <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>.</p>
+
+        <h2>Data yang kami kumpulkan</h2>
+        <ul>
+          <li><strong>Akun:</strong> alamat email, dan jika masuk dengan Google, nama akun Google-mu.</li>
+          <li><strong>Profil:</strong> nama, peran (misalnya mahasiswa, pelajar, guru), kota/kabupaten,
+            pernyataan usia/izin wali, pilihan menerima email info, dan bahasa situs.</li>
+          <li><strong>Di browsermu saja</strong> (tidak dikirim ke kami): pilihan tema, bahasa,
+            daftar modul yang kamu tandai selesai, dan nama depanmu untuk tombol akun.</li>
+        </ul>
+        <p>Kami tidak memakai cookie iklan atau pelacak pihak ketiga.</p>
+
+        <h2>Untuk apa datanya dipakai</h2>
+        <ul>
+          <li>Membuat akunmu dan membuka Modul 3–11, proyek akhir, dan contoh solusi.</li>
+          <li>Memahami siapa yang belajar (statistik gabungan, misalnya jumlah pelajar per kota)
+            untuk memperbaiki materi.</li>
+          <li><strong>Hanya jika kamu mencentang persetujuan:</strong> mengirim email tentang materi baru,
+            webinar gratis, dan program Lemurion Edubot. Kamu bisa berhenti kapan saja.</li>
+        </ul>
+        <p>Dasar pemrosesannya adalah persetujuanmu. Kami tidak menjual data pribadimu.</p>
+
+        <h2>Anak di bawah 18 tahun</h2>
+        <p>Pelajar di bawah 18 tahun hanya boleh mendaftar dengan izin orang tua atau wali. Saat mengisi
+        profil, kamu menyatakan bahwa kamu berusia 18 tahun ke atas atau sudah mendapat izin tersebut.
+        Orang tua/wali bisa meminta data anaknya dihapus kapan saja.</p>
+
+        <h2>Di mana datanya disimpan</h2>
+        <p>Profil disimpan di Google Cloud Firestore (wilayah Jakarta, <code>asia-southeast2</code>).
+        Login diproses oleh Firebase Authentication dari Google. Situs ini disajikan oleh Cloudflare,
+        yang dapat mencatat alamat IP untuk keamanan. Penyedia ini memproses data atas nama kami.</p>
+
+        <h2>Berapa lama disimpan</h2>
+        <p>Sampai kamu menghapus akunmu. Setelah dihapus, profil dan akunmu langsung hilang dari sistem kami.</p>
+
+        <h2>Hakmu</h2>
+        <ul>
+          <li><strong>Melihat dan memperbaiki</strong> data: buka halaman <a href="/id/akun/">Akun</a> → Ubah profil.</li>
+          <li><strong>Menarik persetujuan email info:</strong> hapus centangnya di profil, atau klik
+            "berhenti berlangganan" di email kami.</li>
+          <li><strong>Menghapus akun dan data:</strong> halaman <a href="/id/akun/">Akun</a> → Hapus akun.</li>
+          <li>Pertanyaan atau keberatan lain: hubungi kami lewat LinkedIn.</li>
+        </ul>
+
+        <h2>Perubahan kebijakan</h2>
+        <p>Jika kebijakan ini berubah, tanggal di atas diperbarui. Perubahan besar akan kami umumkan di situs.</p>
+      </>
+    ) : (
+      <>
+        <p class="eyebrow">Lemurion Edubot</p>
+        <h1>Privacy Policy</h1>
+        <p class="updated">Effective 5 December 2026</p>
+
+        <p>This page explains what data we collect when you use the Lemurion Edubot site, why, and how you
+        control it. We follow Indonesia's Personal Data Protection Law (Law No. 27 of 2022, "UU PDP").</p>
+
+        <h2>Who controls the data</h2>
+        <p>Lemurion Edubot is a product of Lemurion Robotics, run by Muhammad Zacky Asy'ari.
+        Contact us on <a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>.</p>
+
+        <h2>What we collect</h2>
+        <ul>
+          <li><strong>Account:</strong> your email address and, if you sign in with Google, your Google account name.</li>
+          <li><strong>Profile:</strong> name, role (e.g. university student, school student, teacher), city/regency,
+            your age/guardian statement, whether you want info emails, and site language.</li>
+          <li><strong>In your browser only</strong> (never sent to us): theme, language, modules you marked as
+            done, and your first name for the account button.</li>
+        </ul>
+        <p>We use no advertising cookies or third-party trackers.</p>
+
+        <h2>What we use it for</h2>
+        <ul>
+          <li>Creating your account and opening Modules 3–11, the final project and example solutions.</li>
+          <li>Understanding who is learning (aggregate statistics, e.g. learners per city) to improve the material.</li>
+          <li><strong>Only if you tick the consent box:</strong> emails about new lessons, free webinars and
+            Lemurion Edubot programs. You can stop at any time.</li>
+        </ul>
+        <p>We process your data based on your consent. We do not sell personal data.</p>
+
+        <h2>Children under 18</h2>
+        <p>Learners under 18 may only sign up with permission from a parent or guardian. When completing your
+        profile you confirm that you are 18 or older, or have that permission. A parent or guardian can ask us
+        to delete their child's data at any time.</p>
+
+        <h2>Where it is stored</h2>
+        <p>Profiles are stored in Google Cloud Firestore (Jakarta region, <code>asia-southeast2</code>). Sign-in is
+        handled by Google's Firebase Authentication. The site is served by Cloudflare, which may log IP addresses
+        for security. These providers process data on our behalf.</p>
+
+        <h2>How long we keep it</h2>
+        <p>Until you delete your account. Deleting it removes your account and profile from our systems right away.</p>
+
+        <h2>Your rights</h2>
+        <ul>
+          <li><strong>See and correct</strong> your data: <a href="/en/akun/">Account</a> → Edit profile.</li>
+          <li><strong>Withdraw consent to info emails:</strong> untick it in your profile, or click "unsubscribe" in our emails.</li>
+          <li><strong>Delete your account and data:</strong> <a href="/en/akun/">Account</a> → Delete account.</li>
+          <li>Other questions or objections: contact us on LinkedIn.</li>
+        </ul>
+
+        <h2>Changes</h2>
+        <p>If this policy changes, the date above is updated. Significant changes will be announced on the site.</p>
+      </>
+    )}
+  </article>
+</Base>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.firebase/
+*.log
+public/gambar/
+pengguna-*.csv
+*-admin.json
+service-account*.json

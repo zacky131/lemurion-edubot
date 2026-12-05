@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import { langs, type Lang } from '../../i18n/ui';
+import { teksAkun } from '../../i18n/akun';
+import { PERAN } from '../../lib/peran';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const T = teksAkun[lang];
+---
+<Base lang={lang} title={T.judul}>
+  <section class="akun wrap" data-akun data-teks={JSON.stringify(T)}>
+    <div class="akun-side">
+      <p class="eyebrow">Lemurion Edubot</p>
+      <h1>{T.judul}</h1>
+      <p class="lead">{T.lead}</p>
+      <ol class="akun-steps" aria-hidden="true">
+        <li data-langkah="1"><b>1</b>{T.tabDaftar}</li>
+        <li data-langkah="2"><b>2</b>{T.verifJudul}</li>
+        <li data-langkah="3"><b>3</b>{T.profilJudul}</li>
+      </ol>
+    </div>
+
+    <div class="akun-card">
+      <p class="akun-msg" data-pesan role="status" aria-live="polite" hidden></p>
+
+      <!-- loading -->
+      <div data-view="memuat"><p>{T.memuat}</p></div>
+
+      <!-- signed out -->
+      <div data-view="keluar" hidden>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="masuk" aria-selected="true">{T.tabMasuk}</button>
+          <button type="button" role="tab" data-tab="daftar" aria-selected="false">{T.tabDaftar}</button>
+        </div>
+        <button type="button" class="btn btn-google" data-google>
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          {T.google}
+        </button>
+        <p class="divider"><span>{T.atau}</span></p>
+        <form data-form-email novalidate>
+          <label>{T.email}<input type="email" name="email" autocomplete="email" required /></label>
+          <label><span data-label-sandi data-masuk={T.sandi} data-daftar={T.sandiBaru}>{T.sandi}</span>
+            <input type="password" name="sandi" autocomplete="current-password" minlength="6" required /></label>
+          <button type="submit" class="btn" data-submit data-masuk={T.tombolMasuk} data-daftar={T.tombolDaftar}>{T.tombolMasuk}</button>
+          <button type="button" class="linkish" data-lupa>{T.lupa}</button>
+        </form>
+        <p class="fine">{T.privasiCatatan} <a href={`/${lang}/privasi/`}>{T.privasiTautan}</a>.</p>
+      </div>
+
+      <!-- verify email -->
+      <div data-view="verifikasi" hidden>
+        <h2>{T.verifJudul}</h2>
+        <p>{T.verifTeks} <b data-email></b>.</p>
+        <p>{T.verifLangkah}</p>
+        <div class="row">
+          <button type="button" class="btn" data-sudah-verif>{T.verifSudah}</button>
+          <button type="button" class="btn btn-ghost" data-kirim-ulang>{T.verifUlang}</button>
+        </div>
+        <button type="button" class="linkish" data-keluar>{T.keluar}</button>
+      </div>
+
+      <!-- profile -->
+      <div data-view="profil" hidden>
+        <h2>{T.profilJudul}</h2>
+        <p>{T.profilLead}</p>
+        <form data-form-profil novalidate>
+          <label>{T.nama}<input name="nama" autocomplete="name" maxlength="80" required /></label>
+          <label>{T.peran}
+            <select name="peran" required>
+              <option value="">{T.pilih}</option>
+              {PERAN.map((p) => <option value={p}>{T.peranLabel[p]}</option>)}
+            </select>
+          </label>
+          <label>{T.kota}<input name="kota" autocomplete="address-level2" maxlength="80" placeholder={T.kotaContoh} required /></label>
+          <label class="check"><input type="checkbox" name="wali" required /><span>{T.wali}</span></label>
+          <label class="check"><input type="checkbox" name="setuju" /><span>{T.setuju}</span></label>
+          <p class="fine">{T.privasiCatatan} <a href={`/${lang}/privasi/`}>{T.privasiTautan}</a>.</p>
+          <button type="submit" class="btn" data-simpan data-baru={T.simpan} data-ubah={T.simpanUbah}>{T.simpan}</button>
+        </form>
+      </div>
+
+      <!-- signed in -->
+      <div data-view="masuk" hidden>
+        <h2>{T.haloJudul}, <span data-nama></span>!</h2>
+        <p>{T.haloLead}</p>
+        <a class="btn" data-lanjut href={`/${lang}/modul/03-service-action-launch/`}>{T.mulaiModul3} →</a>
+        <dl class="spec profil-ringkas">
+          <dt>{T.email}</dt><dd data-r-email></dd>
+          <dt>{T.peran.replace('…', '')}</dt><dd data-r-peran></dd>
+          <dt>{T.kota}</dt><dd data-r-kota></dd>
+          <dt>Email info</dt><dd data-r-pemasaran></dd>
+        </dl>
+        <div class="row">
+          <button type="button" class="btn btn-ghost" data-ubah>{T.ubah}</button>
+          <button type="button" class="btn btn-ghost" data-keluar>{T.keluar}</button>
+        </div>
+        <details class="danger">
+          <summary>{T.hapusJudul}</summary>
+          <p>{T.hapusTeks}</p>
+          <button type="button" class="btn btn-danger" data-hapus>{T.hapus}</button>
+        </details>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/akun';
+</script>

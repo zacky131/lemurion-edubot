@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import RobotBlueprint from '../../components/RobotBlueprint.astro';
+import Contact from '../../components/Contact.astro';
+import { langs, useT, type Lang } from '../../i18n/ui';
+import { modules, moduleUrl, SYLLABUS_PDF } from '../../lib/kurikulum';
+
+export function getStaticPaths() {
+  return langs.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+
+const stages = ([1, 2, 3, 4] as const).map((s) => ({
+  no: s,
+  label: t(`path.stage.${s}`),
+  items: modules.filter((m) => m.stage === s),
+}));
+const why = [1, 2, 3, 4] as const;
+const programs = [1, 2, 3, 4] as const;
+const stats = lang === 'id'
+  ? [['12', 'modul + proyek akhir'], ['100%', 'gratis — cukup daftar akun'], ['8 GB', 'RAM sudah cukup'], ['0', 'robot fisik dibutuhkan']]
+  : [['12', 'modules + final project'], ['100%', 'free — just create an account'], ['8 GB', 'of RAM is enough'], ['0', 'physical robots needed']];
+---
+<Base lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">{t('home.eyebrow')}</p>
+        <h1>{t('home.title.a')} <span class="hl">{t('home.title.b')}</span></h1>
+        <p class="lead">{t('home.lead')}</p>
+        <div class="ctas">
+          <a class="btn" href={`/${lang}/modul/00-persiapan-lab/`}>
+            {t('home.cta.start')}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href={SYLLABUS_PDF} target="_blank" rel="noopener">{t('home.cta.syllabus')}</a>
+        </div>
+        <p class="free-note"><span class="chip chip-free">{t('path.free')}</span>{t('home.free')}</p>
+      </div>
+      <RobotBlueprint lang={lang} />
+    </div>
+  </section>
+
+  <section class="stats" aria-label={lang === 'id' ? 'Ringkasan' : 'Summary'}>
+    <div class="wrap">
+      {stats.map(([b, s]) => <div class="stat"><b>{b}</b><span>{s}</span></div>)}
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="kenapa">
+    <div class="block-head">
+      <p class="eyebrow">01</p>
+      <h2 id="kenapa">{t('home.why.title')}</h2>
+    </div>
+    <div class="why">
+      {why.map((n) => (
+        <article>
+          <span class="num">0{n}</span>
+          <h3>{t(`home.why.${n}.t`)}</h3>
+          <p>{t(`home.why.${n}.d`)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="block wrap" id="peta-belajar" aria-labelledby="peta-h">
+    <div class="block-head">
+      <p class="eyebrow">02</p>
+      <h2 id="peta-h">{t('home.path.title')}</h2>
+      <p>{t('home.path.lead')}</p>
+    </div>
+    <div class="path">
+      {stages.map((s) => (
+        <div class="stage">
+          <div class="stage-label">
+            <span class="eyebrow">{lang === 'id' ? 'Tahap' : 'Stage'} {s.no}</span>
+            <b>{s.label}</b>
+          </div>
+          <ol>
+            {s.items.map((m) => {
+              const href = moduleUrl(lang, m)!;
+              return (
+                <li class:list={['mod', 'is-free', m.kunci && 'is-key']} data-progress-id={m.slug ?? (m.no === '★' ? 'proyek-akhir' : undefined)}>
+                  <span class="badge">{m.no}</span>
+                  <div>
+                    <h3><a class="cover" href={href}><span class="sr-only">{m.title[lang]}</span></a>{m.title[lang]}</h3>
+                    <p>{m.blurb[lang]}</p>
+                  </div>
+                  {m.kunci ? (
+                    <span class="chip chip-key">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                      {t('path.locked')}
+                    </span>
+                  ) : (
+                    <span class="chip chip-free">{t('path.free')}</span>
+                  )}
+                  <span class="chip chip-done">✓ {t('path.done')}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="block wrap" id="program" aria-labelledby="program-h">
+    <div class="block-head">
+      <p class="eyebrow">03</p>
+      <h2 id="program-h">{t('home.programs.title')}</h2>
+    </div>
+    <div class="programs">
+      {programs.map((n) => (
+        <article>
+          <span class:list={['chip', n === 1 ? 'chip-free' : 'chip-locked']}>{n === 1 ? t('home.programs.free') : t('home.programs.service')}</span>
+          <p class="eyebrow">{t(`home.programs.${n}.who`)}</p>
+          <h3>{t(`home.programs.${n}.what`)}</h3>
+          <p>{t(`home.programs.${n}.how`)}</p>
+        </article>
+      ))}
+    </div>
+    <p class="webinar"><span aria-hidden="true">📣</span> {t('home.webinar')}</p>
+  </section>
+
+  <section class="block wrap" id="pengajar" aria-labelledby="pengajar-h">
+    <div class="about">
+      <div>
+        <p class="eyebrow">{t('home.about.title')}</p>
+        <h2 id="pengajar-h">Muhammad Zacky Asy'ari</h2>
+        <p>{t('home.about.bio')}</p>
+      </div>
+      <div>
+        <p class="eyebrow">{lang === 'id' ? 'Kontak' : 'Contact'}</p>
+        <h2>{t('home.contact.title')}</h2>
+        <p>{t('home.contact.lead')}</p>
+        <Contact lang={lang} />
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,36 @@
+---
+import Logo from './Logo.astro';
+import { useT, type Lang } from '../i18n/ui';
+import { freeModules, REPO, SYLLABUS_PDF } from '../lib/kurikulum';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <a class="logo" href={`/${lang}/`}><Logo /><span>{t('site.name')}</span></a>
+      <p>{t('footer.made')}</p>
+      <p class="mono" style="font-size:.8rem">© {new Date().getFullYear()} Lemurion Robotics · {t('footer.license')}</p>
+    </div>
+    <div>
+      <h2>{t('nav.course')}</h2>
+      <ul>
+        {freeModules.map((m) => (
+          <li><a href={`/${lang}/modul/${m.slug}/`}>{t('lesson.module')} {m.no} — {m.title[lang]}</a></li>
+        ))}
+        <li><a href={SYLLABUS_PDF} target="_blank" rel="noopener">{t('home.cta.syllabus')}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Lab</h2>
+      <ul>
+        <li><a href={REPO} target="_blank" rel="noopener">{t('footer.source')}</a></li>
+        <li><a href={`${REPO}/blob/main/LICENSE-CONTENT.md`} target="_blank" rel="noopener">CC BY-NC 4.0</a></li>
+        <li><a href={`/${lang}/#pengajar`}>{t('nav.about')}</a></li>
+        <li><a href={`/${lang}/akun/`}>{t('nav.account.label')}</a></li>
+        <li><a href={`/${lang}/privasi/`}>{t('footer.privacy')}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

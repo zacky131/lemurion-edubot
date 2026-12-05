@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Lemurion Edubot — who may read and write what.
+//
+// konten/{id}            full text of locked lessons (Modul 3–11, final project).
+//                        Readable only by a signed-in user whose email is verified AND who
+//                        has filled in their profile. Nobody can write from the browser:
+//                        content is uploaded by scripts/unggah-konten.ts (admin SDK).
+// pengguna/{uid}         a user's own profile. Only that user can read/write/delete it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function masuk() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function punyaProfil() {
+      return exists(/databases/$(database)/documents/pengguna/$(request.auth.uid));
+    }
+
+    match /konten/{id} {
+      allow read: if masuk() && punyaProfil();
+      allow write: if false;
+      match /bagian/{b} {
+        allow read: if masuk() && punyaProfil();
+        allow write: if false;
+      }
+    }
+
+    match /pengguna/{uid} {
+      function pemilik() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function teks(v, maks) {
+        return v is string && v.size() >= 1 && v.size() <= maks;
+      }
+      function sah(d) {
+        return d.keys().hasOnly(['nama', 'peran', 'kota', 'email', 'setujuPemasaran', 'izinWali',
+                                 'bahasa', 'dibuat', 'diperbarui', 'selesai'])
+          && d.izinWali == true
+          && teks(d.nama, 80)
+          && d.peran in ['mahasiswa', 'pelajar', 'guru', 'pembina-ekskul', 'tim-robot', 'profesional', 'lainnya']
+          && teks(d.kota, 80)
+          && d.email == request.auth.token.email
+          && d.setujuPemasaran is bool
+          && d.bahasa in ['id', 'en']
+          && d.diperbarui == request.time
+          && (!('selesai' in d) || (d.selesai is list && d.selesai.size() <= 60));
+      }
+
+      allow read, delete: if pemilik();
+      allow create: if pemilik() && masuk() && sah(request.resource.data)
+                    && request.resource.data.dibuat == request.time;
+      allow update: if pemilik() && masuk() && sah(request.resource.data)
+                    && request.resource.data.dibuat == resource.data.dibuat;
+    }
+  }
+}

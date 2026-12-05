@@ -1,0 +1,24 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import { langs, type Lang } from '../../../i18n/ui';
+import { finalProject } from '../../../lib/kurikulum';
+import { PROYEK, sumberProyek, idKonten } from '../../../lib/sumber';
+import { renderHalaman } from '../../../lib/halaman';
+import { tetangga } from '../../../lib/navigasi';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    PROYEK.map((id) => ({ params: { lang, slug: id === 'index' ? undefined : id }, props: { id } })));
+}
+
+const { id } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const s = sumberProyek(id);
+const doc = await renderHalaman(s, lang);
+const href = id === 'index' ? `/${lang}/proyek-akhir/` : `/${lang}/proyek-akhir/${id}/`;
+const { prev, next } = tetangga(lang, href);
+const eyebrow = lang === 'id' ? 'Proyek akhir · Bonus & proyek' : 'Final project · Bonus & project';
+---
+<Lesson lang={lang} doc={doc} contentLang="id" eyebrow={eyebrow} bignum="★"
+  current={{ module: finalProject, template: id !== 'index' }}
+  kunci={idKonten(s)} prev={prev} next={next} progressId={id === 'index' ? 'proyek-akhir' : undefined} />

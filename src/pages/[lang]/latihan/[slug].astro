@@ -1,0 +1,26 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import { langs, useT, type Lang } from '../../../i18n/ui';
+import { lessonModules, pad } from '../../../lib/kurikulum';
+import { sumberLatihan, idKonten } from '../../../lib/sumber';
+import { renderHalaman } from '../../../lib/halaman';
+import { tetangga } from '../../../lib/navigasi';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    lessonModules.filter((m) => m.latihan).map((m) => ({ params: { lang, slug: m.latihan! }, props: { m } })));
+}
+
+const { m } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const s = sumberLatihan(m.latihan!, !!m.kunci);
+const doc = await renderHalaman(s, lang);
+const { prev, next } = tetangga(lang, `/${lang}/latihan/${m.latihan}/`);
+---
+<Lesson lang={lang} doc={doc} contentLang="id"
+  eyebrow={`${t('path.exercise')} ${pad(m.no)} · ${t('lesson.exercise.for')} ${t('lesson.module')} ${m.no}`}
+  bignum={`L${m.no}`} current={{ module: m, latihan: true }}
+  source={s.terkunci ? undefined : s.rel}
+  kunci={s.terkunci ? idKonten(s) : undefined}
+  prev={prev} next={next} />

@@ -1,0 +1,42 @@
+{
+  "name": "lemurion-edubot",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "gambar": "node scripts/salin-gambar.mjs",
+    "predev": "node scripts/salin-gambar.mjs",
+    "prebuild": "node scripts/salin-gambar.mjs",
+    "unggah-konten": "tsx scripts/unggah-konten.ts",
+    "ekspor-pengguna": "tsx scripts/ekspor-pengguna.ts",
+    "aturan": "firebase deploy --only firestore:rules --project lemurion-edubot",
+    "deploy": "npm run build && npm run unggah-konten && npx wrangler pages deploy dist --project-name lemurion-edubot"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@shikijs/rehype": "^4.6.0",
+    "astro": "^7.4.14",
+    "firebase": "^13.4.0",
+    "github-slugger": "^2.0.0",
+    "hast-util-to-html": "^9.0.7",
+    "hast-util-to-string": "^3.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-slug": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "shiki": "^4.6.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "firebase-admin": "^14.5.1",
+    "tsx": "^4.23.15"
+  }
+}

@@ -1,0 +1,12 @@
+---
+// Contact goes through LinkedIn only (no email on the site, to avoid spam).
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
+---
+<a class="btn" href={LINKEDIN} target="_blank" rel="noopener">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.82-2.06 3.75-2.06 4 0 4.74 2.64 4.74 6.07v5.49h-4v-4.87c0-1.16-.02-2.66-1.62-2.66-1.62 0-1.87 1.27-1.87 2.58v4.95h-4z"/></svg>
+  {t('contact.button')}
+</a>

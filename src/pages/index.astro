@@ -1,0 +1,41 @@
+---
+// Language chooser. Sends returning visitors to their saved language,
+// and new visitors to Indonesian unless their browser prefers another language.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lemurion Edubot</title>
+  <meta name="description" content="Kursus robotika & ROS 2 berbasis simulasi. A simulation-first robotics & ROS 2 course." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" hreflang="id" href="/id/" />
+  <link rel="alternate" hreflang="en" href="/en/" />
+  <script is:inline>
+    (function () {
+      var saved = localStorage.getItem('rtl-lang');
+      var prefs = navigator.languages || [navigator.language || ''];
+      var lang = saved || (prefs.some(function (l) { return /^(id|ms|jv|su)\b/i.test(l); }) ? 'id'
+        : prefs.some(function (l) { return /^en\b/i.test(l); }) ? 'en' : 'id');
+      location.replace('/' + lang + '/');
+    })();
+  </script>
+</head>
+<body>
+  <main class="center-page">
+    <div>
+      <a class="logo" href="/id/" style="justify-content:center"><Logo /></a>
+      <h1>Lemurion Edubot</h1>
+      <p class="eyebrow">Lemurion Robotics</p>
+      <p>Pilih bahasa · Choose a language</p>
+      <div class="lang-pick">
+        <a class="btn" href="/id/" hreflang="id">Bahasa Indonesia</a>
+        <a class="btn btn-ghost" href="/en/" hreflang="en">English</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

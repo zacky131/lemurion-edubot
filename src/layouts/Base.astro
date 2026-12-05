@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { langs, swapLangPath, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  progress?: boolean;
+}
+const { lang, title, description, progress = false } = Astro.props;
+const t = useT(lang);
+const fullTitle = title ? `${title} · ${t('site.name')}` : `${t('site.name')} — ${t('site.tagline')}`;
+const desc = description ?? t('site.description');
+const path = Astro.url.pathname;
+const site = Astro.site ?? new URL('https://example.com');
+---
+<!doctype html>
+<html lang={lang}
+      data-copy={t('code.copy')} data-copied={t('code.copied')}
+      data-done={t('lesson.isdone')} data-markdone={t('lesson.markdone')}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={desc} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href={new URL(path, site)} />
+  {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(swapLangPath(path, l), site)} />)}
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+  <meta name="theme-color" content="#0b6e69" />
+  <script is:inline>
+    (function () {
+      var s = localStorage.getItem('rtl-theme');
+      var dark = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.dataset.theme = 'dark';
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#isi">{t('nav.skip')}</a>
+  {progress && <div class="read-progress" aria-hidden="true"></div>}
+  <Header lang={lang} />
+  <main id="isi">
+    <slot />
+  </main>
+  <Footer lang={lang} />
+  <script>
+    import '../scripts/site';
+  </script>
+</body>
+</html>

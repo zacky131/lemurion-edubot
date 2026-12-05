@@ -38,7 +38,13 @@ const stats = lang === 'id'
         </div>
         <p class="free-note"><span class="chip chip-free">{t('path.free')}</span>{t('home.free')}</p>
       </div>
-      <RobotBlueprint lang={lang} />
+      <div class="hero-sim" data-hero-sim>
+        <RobotBlueprint lang={lang} />
+        <button type="button" class="btn hero-play" data-hero-play>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+          {lang === 'id' ? 'Kendarai robot 3D' : 'Drive the 3D robot'}
+        </button>
+      </div>
     </div>
   </section>
 
@@ -139,3 +145,26 @@ const stats = lang === 'id'
     </div>
   </section>
 </Base>
+
+<script>
+  // Desktop: load the 3D robot right away. Phones / data-saver: wait for a tap.
+  const box = document.querySelector<HTMLElement>('[data-hero-sim]');
+  const btn = document.querySelector<HTMLButtonElement>('[data-hero-play]');
+  async function jalankan() {
+    if (!box || box.dataset.jalan) return;
+    box.dataset.jalan = '';
+    btn?.setAttribute('disabled', '');
+    try {
+      const { mount } = await import('../../widgets/robot3d');
+      const sim = document.createElement('div');
+      box.replaceChildren(sim);
+      mount(sim);
+    } catch (e) {
+      console.error(e);
+      btn?.remove();
+    }
+  }
+  btn?.addEventListener('click', jalankan);
+  const hemat = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!hemat && matchMedia('(min-width: 900px) and (pointer: fine)').matches) jalankan();
+</script>

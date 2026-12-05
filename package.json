@@ -33,10 +33,12 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "shiki": "^4.6.0",
+    "three": "^0.187.0",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "firebase-admin": "^14.5.1",
     "tsx": "^4.23.15"
   }

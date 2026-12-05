@@ -679,3 +679,154 @@ details.danger summary { cursor: pointer; color: var(--ink-3); font-size: 0.9rem
 .legal h1 { font-size: clamp(2rem, 2vw + 1.4rem, 2.6rem); letter-spacing: -0.03em; margin: 8px 0 6px; }
 .legal h2 { font-size: 1.25rem; margin: 2em 0 0.5em; }
 .legal .updated { color: var(--ink-3); font-size: 0.9rem; }
+
+/* ==========================================================================
+   Interactive: simulations & quiz
+   ========================================================================== */
+.interaktif { margin: 8px 0 28px; }
+.interaktif-muat {
+  display: grid; place-items: center; min-height: 160px; margin: 0; border-radius: var(--radius);
+  border: 1.5px dashed var(--line-strong); color: var(--ink-3); font-family: var(--font-mono);
+}
+.prose .interaktif { max-width: none; }
+
+/* hero */
+.hero-sim { position: relative; }
+.hero-play { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); }
+.hero-play:hover { transform: translateX(-50%) translateY(-1px); }
+.hero-sim[data-jalan] .hero-play { display: none; }
+
+/* 3D robot */
+.sim3d {
+  position: relative; display: grid; grid-template-columns: 1fr; border-radius: var(--radius);
+  background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); overflow: hidden;
+}
+.sim3d-stage {
+  position: relative; height: clamp(300px, 46vw, 440px); outline: none; touch-action: none; cursor: grab;
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--brand-soft) 70%, transparent), transparent 70%),
+    var(--paper);
+}
+.sim3d-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--accent-bright); }
+.sim3d-stage:active { cursor: grabbing; }
+.sim3d-stage canvas { display: block; width: 100%; height: 100%; }
+.sim3d-hud {
+  position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 8px;
+  pointer-events: none; font-size: 0.74rem; line-height: 1.5;
+}
+.sim3d-hud > div {
+  pointer-events: auto; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line); backdrop-filter: blur(4px);
+}
+.sim3d-twist b, .sim3d-odom b { color: var(--c-topic); }
+.sim3d-hud .dim { color: var(--ink-3); }
+.sim3d-twist span[data-v], .sim3d-twist span[data-w] { display: inline-block; min-width: 3.2em; text-align: right; font-weight: 700; color: var(--ink); }
+.sim3d-toggles { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-left: auto; }
+.sim3d-toggles label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; font-weight: 600; }
+.sim3d-toggles input { accent-color: var(--brand); }
+.sim3d-toggles button, .turtle-presets button {
+  font: 600 0.74rem var(--font-sans); border: 1px solid var(--line-strong); background: var(--paper);
+  color: var(--ink); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+}
+.sim3d-pad {
+  position: absolute; right: 12px; bottom: 12px; display: grid; gap: 4px;
+  grid-template-areas: '. up .' 'left stop right' '. down .'; grid-template-columns: repeat(3, 44px);
+}
+.sim3d-pad button {
+  width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line-strong);
+  background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--ink); font-size: 0.95rem;
+  cursor: pointer; touch-action: none; user-select: none; box-shadow: 0 2px 0 var(--line-strong);
+}
+.sim3d-pad button.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.sim3d-pad [data-key='up'] { grid-area: up; } .sim3d-pad [data-key='down'] { grid-area: down; }
+.sim3d-pad [data-key='left'] { grid-area: left; } .sim3d-pad [data-key='right'] { grid-area: right; }
+.sim3d-pad [data-key='stop'] { grid-area: stop; font-size: 0.8rem; }
+.sim3d-crash {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); margin: 0; padding: 8px 14px;
+  border-radius: 999px; background: var(--c-pub); color: #fff; font-weight: 700; font-size: 0.9rem;
+}
+.sim3d-cmd { padding: 8px 14px; border-top: 1px dashed var(--line); font-size: 0.82rem; }
+.sim3d-cmd summary { cursor: pointer; color: var(--ink-3); font-weight: 600; }
+.sim3d-cmd code { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; color: var(--ink-2); }
+.sim3d-hint { margin: 0; padding: 0 14px 10px; font-size: 0.78rem; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .sim3d-hud { font-size: 0.68rem; }
+  .sim3d-toggles { margin-left: 0; }
+  .sim3d-pad { bottom: 8px; right: 8px; grid-template-columns: repeat(3, 40px); }
+  .sim3d-pad button { width: 40px; height: 40px; }
+}
+
+/* turtlesim */
+.turtle {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.turtle-stage { position: relative; }
+.turtle canvas { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; display: block; }
+.turtle-wall { position: absolute; left: 8px; bottom: 8px; margin: 0; padding: 4px 8px; border-radius: 6px; background: #000c; color: #ffd166; font-size: 0.75rem; }
+.turtle-panel { display: grid; gap: 12px; align-content: start; font-size: 0.9rem; }
+.turtle-panel label { display: grid; gap: 4px; font-size: 0.82rem; }
+.turtle-panel label b { color: var(--c-topic); }
+.turtle-panel input[type='range'] { accent-color: var(--brand); width: 100%; }
+.turtle-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.turtle-row .btn { padding: 0.6em 1em; font-size: 0.88rem; }
+.turtle-presets span { font-size: 0.82rem; color: var(--ink-3); font-weight: 600; }
+.turtle-note { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 0.85rem; }
+.turtle-pose { font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; background: var(--screen); color: var(--screen-ink); }
+.turtle-pose b { color: #f0b04a; }
+.turtle-cmdlabel { margin: 0; font-size: 0.8rem; color: var(--ink-3); font-weight: 600; }
+.turtle-cmd { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); overflow-wrap: anywhere; background: var(--paper-2); padding: 8px; border-radius: 8px; }
+@media (max-width: 700px) { .turtle { grid-template-columns: 1fr; } }
+
+/* ROS graph */
+.rosgraph {
+  display: grid; grid-template-columns: 1fr; gap: 14px; padding: 16px;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.rosgraph svg { width: 100%; height: auto; }
+.rg-edge { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.rg-node { cursor: pointer; }
+.rg-node rect { fill: var(--brand-soft); stroke: var(--c-node); stroke-width: 2; transition: all 0.2s; }
+.rg-node text { font: 600 13px var(--font-mono); fill: var(--ink); pointer-events: none; }
+.rg-node:hover rect, .rg-node:focus-visible rect { stroke-width: 3.5; }
+.rg-node:focus { outline: none; }
+.rg-node.waiting rect { fill: var(--accent-soft); stroke: var(--accent); stroke-dasharray: 6 4; }
+.rg-node.dead rect { fill: var(--paper-2); stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.rg-node.dead text { fill: var(--ink-3); text-decoration: line-through; }
+.rg-topic rect { fill: var(--card); stroke: var(--c-topic); stroke-width: 2; }
+.rg-topic text { font: 700 12px var(--font-mono); fill: var(--c-topic); }
+.rg-dot { fill: var(--c-msg); }
+.rg-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; font-size: 0.88rem; }
+.rg-hint { grid-column: 1 / -1; }
+.rg-status { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--paper-2); font-weight: 600; }
+.rg-term { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--screen); color: var(--screen-ink); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; }
+.rg-hint { margin: 0; color: var(--ink-3); font-size: 0.82rem; }
+@media (max-width: 700px) { .rg-side { grid-template-columns: 1fr; } }
+
+/* quiz cards */
+.kuis { display: grid; gap: 10px; margin: 6px 0 14px; }
+.kartu-kuis {
+  padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper);
+  transition: border-color 0.2s, background 0.2s;
+}
+.kartu-kuis[data-hasil='benar'] { border-color: var(--brand); background: color-mix(in srgb, var(--brand-soft) 55%, var(--card)); }
+.kartu-kuis[data-hasil='belum'] { border-color: var(--accent-bright); background: color-mix(in srgb, var(--accent-soft) 55%, var(--card)); }
+.kuis-q { display: grid; grid-template-columns: 30px 1fr; gap: 8px; margin: 0; font-weight: 600; }
+.kuis-n {
+  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px;
+  background: color-mix(in srgb, var(--c-msg) 16%, transparent); color: var(--c-msg); font: 700 0.8rem var(--font-mono);
+}
+.kuis-a { margin: 8px 0 0 38px; }
+.kuis-a summary { cursor: pointer; color: var(--c-msg); font: 700 0.78rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.kuis-a > div:not(.kuis-nilai) { margin-top: 6px; padding: 8px 12px; border-left: 3px solid var(--c-msg); color: var(--ink-2); }
+.kuis-nilai { display: flex; gap: 8px; margin-top: 10px; }
+.kuis-nilai button {
+  font: 700 0.82rem var(--font-sans); padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--line-strong); background: var(--card); color: var(--ink);
+}
+.kuis-nilai [data-h='benar']:hover { border-color: var(--brand); color: var(--brand); }
+.kuis-nilai [data-h='belum']:hover { border-color: var(--accent); color: var(--accent); }
+.kuis-skor { padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); font-weight: 700; font-size: 0.9rem; }
+.kuis-bar { height: 8px; border-radius: 99px; background: var(--paper-2); overflow: hidden; margin-bottom: 8px; }
+.kuis-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--accent-bright)); transition: width 0.3s; }
+.kuis-done { margin: 8px 0 0; font-weight: 600; color: var(--ink-2); }

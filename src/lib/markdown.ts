@@ -21,7 +21,7 @@ import rehypeStringify from 'rehype-stringify';
 import { visit, SKIP } from 'unist-util-visit';
 import { toString } from 'hast-util-to-string';
 import { toHtml } from 'hast-util-to-html';
-import type { Root, Element, ElementContent, RootContent, Text } from 'hast';
+import type { Root, Element, ElementContent, RootContent, Text, Comment } from 'hast';
 import { REPO, REPO_BLOB } from './kurikulum';
 import type { Repo } from './sumber';
 
@@ -162,6 +162,15 @@ function rehypeLesson(ctx: Ctx, out: Rendered) {
 
     extractHero(tree, out);
 
+    // Interactive widgets: <!-- interaktif: nama --> in the lesson becomes a mount point.
+    visit(tree, 'comment', (node: Comment, index, parent) => {
+      const m = node.value.match(/^\s*interaktif:\s*([\w-]+)\s*$/);
+      if (!m || !parent || index === undefined) return;
+      parent.children[index] = el('div', { className: ['interaktif'], dataInteraktif: m[1] }, [
+        el('p', { className: ['interaktif-muat'] }, [txt('…')]),
+      ]);
+    });
+
     // Images: private-repo images are copied to /gambar/
     visit(tree, 'element', (node) => {
       if (node.tagName !== 'img' || typeof node.properties.src !== 'string') return;
@@ -256,6 +265,33 @@ function rehypeLesson(ctx: Ctx, out: Rendered) {
       result.splice(0, intro.length, el('div', { className: ['intro'] }, intro as ElementContent[]));
     }
     tree.children = result;
+
+    // Quiz: questions <ol> + answer key <details><ol> → one card per question.
+    for (const sec of result) {
+      if (!isEl(sec) || !((sec.properties.className as string[]) ?? []).includes('sec-quiz')) continue;
+      const qi = sec.children.findIndex((c) => isEl(c, 'ol'));
+      const di = sec.children.findIndex((c) => isEl(c, 'details'));
+      if (qi === -1 || di === -1) continue;
+      const qs = (sec.children[qi] as Element).children.filter((c) => isEl(c, 'li')) as Element[];
+      const ansOl = (sec.children[di] as Element).children.find((c) => isEl(c, 'ol')) as Element | undefined;
+      const as = (ansOl?.children.filter((c) => isEl(c, 'li')) ?? []) as Element[];
+      if (!qs.length || qs.length !== as.length) continue;
+      const summary = toString((sec.children[di] as Element).children.find((c) => isEl(c, 'summary')) as Element) || 'Kunci jawaban';
+      const cards = qs.map((q, i) => el('article', { className: ['kartu-kuis'], dataKuis: String(i) }, [
+        el('p', { className: ['kuis-q'] }, [el('span', { className: ['kuis-n'] }, [txt(String(i + 1))]), el('span', {}, q.children)]),
+        el('details', { className: ['kuis-a'] }, [
+          el('summary', {}, [txt(summary)]),
+          el('div', {}, as[i].children),
+          el('div', { className: ['kuis-nilai'], hidden: true }, []),
+        ]),
+      ]));
+      const deck = el('div', { className: ['kuis'], dataJumlah: String(qs.length) }, [
+        el('div', { className: ['kuis-skor'], hidden: true }, []),
+        ...cards,
+      ]);
+      sec.children = sec.children.filter((_, i) => i !== di);
+      sec.children[qi] = deck;
+    }
 
     const cls = (n: RootContent) => (isEl(n) ? (n.properties.className as string[] | undefined) ?? [] : []);
     const introEls = result.filter((n) => cls(n).includes('intro'));

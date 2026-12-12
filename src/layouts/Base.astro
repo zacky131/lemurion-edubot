@@ -16,6 +16,7 @@ const fullTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} â
 const desc = description ?? t('site.description');
 const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://example.com');
+const GTAG_ID = 'GTM-NVP685N3';
 ---
 <!doctype html>
 <html lang={lang}
@@ -23,6 +24,23 @@ const site = Astro.site ?? new URL('https://example.com');
       data-done={t('lesson.isdone')} data-markdone={t('lesson.markdone')}>
 <head>
   <meta charset="utf-8" />
+  {/* Google Analytics via the Google tag container. Consent mode first: nothing is stored
+       until the visitor allows statistics in the banner (choice kept in localStorage 'rtl-statistik').
+       Ads storage is always denied: the site shows no ads. */}
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      analytics_storage: localStorage.getItem('rtl-statistik') === 'ya' ? 'granted' : 'denied',
+    });
+  </script>
+  <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${GTAG_ID}`}></script>
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={desc} />
@@ -50,6 +68,13 @@ const site = Astro.site ?? new URL('https://example.com');
     <slot />
   </main>
   <Footer lang={lang} />
+  <div class="persetujuan" data-persetujuan hidden role="region" aria-label={t('consent.label')}>
+    <p>{t('consent.text')} <a href={`/${lang}/privasi/#statistik`}>{t('consent.more')}</a></p>
+    <div class="persetujuan-tombol">
+      <button type="button" class="btn" data-statistik="ya">{t('consent.yes')}</button>
+      <button type="button" class="btn btn-ghost" data-statistik="tidak">{t('consent.no')}</button>
+    </div>
+  </div>
   <script>
     import '../scripts/site';
   </script>

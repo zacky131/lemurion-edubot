@@ -3,10 +3,11 @@
  * profile (name, role, city, marketing consent), sign out, delete account.
  */
 import {
-  GoogleAuthProvider, createUserWithEmailAndPassword, deleteUser, onAuthStateChanged,
+  GoogleAuthProvider, createUserWithEmailAndPassword, getAdditionalUserInfo, deleteUser, onAuthStateChanged,
   sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup,
   signOut, type User,
 } from 'firebase/auth';
+import { lacak } from './lacak';
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, ambilProfil, pesanGalat, simpanCacheAkun, type Profil } from './fb';
 import type { TeksAkun } from '../i18n/akun';
@@ -61,7 +62,11 @@ setMode(mode);
 
 $<HTMLButtonElement>('[data-google]').addEventListener('click', (ev) =>
   sibuk(ev.currentTarget as HTMLButtonElement, async () => {
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); pesan(''); } catch (e) { galat(e); }
+    try {
+      const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+      lacak(getAdditionalUserInfo(cred)?.isNewUser ? 'sign_up' : 'login', { method: 'google' });
+      pesan('');
+    } catch (e) { galat(e); }
   }));
 
 $<HTMLFormElement>('[data-form-email]').addEventListener('submit', (ev) => {
@@ -73,9 +78,11 @@ $<HTMLFormElement>('[data-form-email]').addEventListener('submit', (ev) => {
     try {
       if (mode === 'masuk') {
         await signInWithEmailAndPassword(auth, email, sandi);
+        lacak('login', { method: 'email' });
       } else {
         const cred = await createUserWithEmailAndPassword(auth, email, sandi);
         await sendEmailVerification(cred.user, { url: location.href });
+        lacak('sign_up', { method: 'email' });
       }
       pesan('');
     } catch (e) { galat(e); }
@@ -140,6 +147,7 @@ $<HTMLFormElement>('[data-form-profil]').addEventListener('submit', (ev) => {
       else await setDoc(ref, { ...data, dibuat: serverTimestamp() });
       pesan(T.tersimpan);
       const baru = !profilAda;
+      if (baru) lacak('profil_lengkap', { peran: data.peran }); // role category only
       await perbarui(u);
       if (baru && lanjut) location.href = lanjut;
     } catch (e) { galat(e); }

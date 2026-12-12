@@ -21,4 +21,8 @@ Cloudflare for multiple custom domains per project and a future mobile app), Aut
 - Never put an email address on the site; contact is LinkedIn only. Site brand is "Lemurion Edubot".
 - Service-account keys live outside the repo (`~/.lemurion/`); user CSV exports are git-ignored.
 - Firebase is only loaded on `/akun/` and locked pages (keep open pages light).
+- Google Analytics: Google tag container `GTM-NVP685N3` (GA4 stream `G-RW7R1X1WRF`) at the top of
+  `<head>` in `Base.astro`, with consent mode (analytics denied until the banner's "Izinkan"; choice in
+  localStorage `rtl-statistik`; ads always denied). Events go through `src/scripts/lacak.ts`: never send
+  email, name, city or uid, only categories. If events or data change, update the privacy page `#statistik`.
 - Locked HTML uses `/__LANG__/` in links; `kunci.ts` swaps in the reader's language.

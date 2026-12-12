@@ -3,7 +3,32 @@
 // Locked pages inject their lesson later and fire "rtl:isi-dimuat"; the
 // copy buttons and table of contents are then set up again for the new content.
 
+import { lacak, pilihanStatistik, setStatistik } from './lacak';
+
 const root = document.documentElement;
+
+// ---------- statistics consent banner (Google Analytics, see Base.astro) ----------
+const banner = document.querySelector<HTMLElement>('[data-persetujuan]');
+if (banner) {
+  if (!pilihanStatistik()) banner.hidden = false;
+  banner.querySelectorAll<HTMLButtonElement>('[data-statistik]').forEach((b) =>
+    b.addEventListener('click', () => {
+      setStatistik(b.dataset.statistik === 'ya');
+      banner.hidden = true;
+    }));
+  // privacy page: "change choice" button shows the banner again
+  document.querySelectorAll('[data-ubah-statistik]').forEach((b) =>
+    b.addEventListener('click', () => { banner.hidden = false; banner.querySelector('button')?.focus(); }));
+}
+
+// ---------- video plays (self-hosted clips are not counted by Analytics on its own) ----------
+document.addEventListener('play', (e) => {
+  const v = e.target as HTMLVideoElement;
+  if (!(v instanceof HTMLVideoElement) || v.dataset.dilacak) return;
+  v.dataset.dilacak = '1'; // once per page view, not on every loop or resume
+  const nama = v.querySelector('source')?.getAttribute('src')?.split('/').pop()?.replace('.mp4', '') ?? '';
+  lacak('video_play', { video: nama });
+}, true);
 
 // ---------- theme ----------
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
@@ -86,7 +111,9 @@ if (doneBtn) {
   sync();
   doneBtn.addEventListener('click', () => {
     const list = readDone();
-    writeDone(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+    const selesai = !list.includes(id);
+    writeDone(selesai ? [...list, id] : list.filter((x) => x !== id));
+    if (selesai) lacak('tandai_selesai', { modul: id });
     sync();
     paintProgress();
   });

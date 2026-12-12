@@ -14,7 +14,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
       <>
         <p class="eyebrow">Lemurion Edubot</p>
         <h1>Kebijakan Privasi</h1>
-        <p class="updated">Berlaku sejak 5 Desember 2026</p>
+        <p class="updated">Diperbarui 12 Desember 2026</p>
 
         <p>Halaman ini menjelaskan data apa yang kami kumpulkan saat kamu memakai situs Lemurion Edubot,
         untuk apa, dan bagaimana kamu mengendalikannya. Kami mengikuti Undang-Undang Nomor 27 Tahun 2022
@@ -30,9 +30,21 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
           <li><strong>Profil:</strong> nama, peran (misalnya mahasiswa, pelajar, guru), kota/kabupaten,
             pernyataan usia/izin wali, pilihan menerima email info, dan bahasa situs.</li>
           <li><strong>Di browsermu saja</strong> (tidak dikirim ke kami): pilihan tema, bahasa,
-            daftar modul yang kamu tandai selesai, dan nama depanmu untuk tombol akun.</li>
+            daftar modul yang kamu tandai selesai, nama depanmu untuk tombol akun, dan pilihan statistikmu.</li>
         </ul>
-        <p>Kami tidak memakai cookie iklan atau pelacak pihak ketiga.</p>
+        <p>Kami tidak memakai cookie iklan dan tidak menampilkan iklan.</p>
+
+        <h2 id="statistik">Statistik kunjungan (Google Analytics)</h2>
+        <p>Kami memakai Google Analytics untuk menghitung kunjungan: halaman yang dibuka, negara dan kota
+        perkiraan, jenis perangkat, dan dari mana pengunjung datang. Kami juga menghitung beberapa kejadian:
+        pendaftaran dan masuk (hanya caranya, email atau Google), profil selesai diisi (hanya perannya),
+        modul yang dibuka atau ditandai selesai, dan video yang diputar. Kami <strong>tidak</strong> mengirim
+        email, nama, kota dari profilmu, atau isi pelajaran ke Google Analytics.</p>
+        <p>Cookie Google Analytics hanya dipasang jika kamu memilih <strong>Izinkan</strong> pada banner.
+        Jika kamu menolak atau belum memilih, tidak ada cookie yang disimpan; Google hanya menerima sinyal
+        tanpa cookie yang tidak dapat mengenali kamu dari satu kunjungan ke kunjungan berikutnya.
+        Google memproses data ini atas nama kami.</p>
+        <p><button type="button" class="btn btn-ghost" data-ubah-statistik>Ubah pilihan statistik</button></p>
 
         <h2>Untuk apa datanya dipakai</h2>
         <ul>
@@ -52,7 +64,8 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
         <h2>Di mana datanya disimpan</h2>
         <p>Profil disimpan di Google Cloud Firestore (wilayah Jakarta, <code>asia-southeast2</code>).
         Login diproses oleh Firebase Authentication dari Google. Situs ini disajikan oleh Firebase Hosting dari Google,
-        yang dapat mencatat alamat IP untuk keamanan. Penyedia ini memproses data atas nama kami.</p>
+        yang dapat mencatat alamat IP untuk keamanan. Statistik kunjungan diproses oleh Google Analytics.
+        Penyedia ini memproses data atas nama kami.</p>
 
         <h2>Berapa lama disimpan</h2>
         <p>Sampai kamu menghapus akunmu. Setelah dihapus, profil dan akunmu langsung hilang dari sistem kami.</p>
@@ -73,7 +86,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
       <>
         <p class="eyebrow">Lemurion Edubot</p>
         <h1>Privacy Policy</h1>
-        <p class="updated">Effective 5 December 2026</p>
+        <p class="updated">Updated 12 December 2026</p>
 
         <p>This page explains what data we collect when you use the Lemurion Edubot site, why, and how you
         control it. We follow Indonesia's Personal Data Protection Law (Law No. 27 of 2022, "UU PDP").</p>
@@ -88,9 +101,19 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
           <li><strong>Profile:</strong> name, role (e.g. university student, school student, teacher), city/regency,
             your age/guardian statement, whether you want info emails, and site language.</li>
           <li><strong>In your browser only</strong> (never sent to us): theme, language, modules you marked as
-            done, and your first name for the account button.</li>
+            done, your first name for the account button, and your statistics choice.</li>
         </ul>
-        <p>We use no advertising cookies or third-party trackers.</p>
+        <p>We use no advertising cookies and show no ads.</p>
+
+        <h2 id="statistik">Visit statistics (Google Analytics)</h2>
+        <p>We use Google Analytics to count visits: pages viewed, approximate country and city, device type,
+        and where visitors came from. We also count a few events: sign-ups and sign-ins (only the method,
+        email or Google), profile completed (only the role), modules opened or marked done, and videos played.
+        We do <strong>not</strong> send your email, name, profile city or lesson content to Google Analytics.</p>
+        <p>Google Analytics cookies are only set if you choose <strong>Allow</strong> in the banner. If you
+        decline or have not chosen yet, no cookies are stored; Google only receives cookieless signals that
+        cannot recognise you from one visit to the next. Google processes this data on our behalf.</p>
+        <p><button type="button" class="btn btn-ghost" data-ubah-statistik>Change statistics choice</button></p>
 
         <h2>What we use it for</h2>
         <ul>
@@ -109,7 +132,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/muhammad-zacky-asyari/';
         <h2>Where it is stored</h2>
         <p>Profiles are stored in Google Cloud Firestore (Jakarta region, <code>asia-southeast2</code>). Sign-in is
         handled by Google's Firebase Authentication. The site is served by Google's Firebase Hosting, which may log IP addresses
-        for security. These providers process data on our behalf.</p>
+        for security. Visit statistics are processed by Google Analytics. These providers process data on our behalf.</p>
 
         <h2>How long we keep it</h2>
         <p>Until you delete your account. Deleting it removes your account and profile from our systems right away.</p>

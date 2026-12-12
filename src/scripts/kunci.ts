@@ -5,6 +5,7 @@
  */
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, ambilProfil, ambilKonten, pesanGalat, simpanCacheAkun } from './fb';
+import { lacak } from './lacak';
 
 const prose = document.querySelector<HTMLElement>('[data-kunci]');
 const panel = document.querySelector<HTMLElement>('[data-kunci-panel]');
@@ -14,6 +15,8 @@ function tampil(state: 'memuat' | 'masuk' | 'verifikasi' | 'profil' | 'galat', p
   if (!panel) return;
   panel.hidden = false;
   panel.dataset.state = state;
+  // which step stops readers of locked lessons (sign in / verify / profile)
+  if (state !== 'memuat') lacak('materi_terkunci', { langkah: state, materi: prose?.dataset.kunci ?? '' });
   panel.querySelectorAll<HTMLElement>('[data-step]').forEach((s) => { s.hidden = s.dataset.step !== state; });
   const out = panel.querySelector<HTMLElement>('[data-galat]');
   if (out) out.textContent = pesan;
@@ -31,6 +34,7 @@ if (prose && panel) {
       const html = await ambilKonten(prose.dataset.kunci!);
       prose.innerHTML = html.replaceAll('/__LANG__/', `/${lang}/`);
       prose.classList.add('is-unlocked');
+      lacak('buka_materi', { materi: prose.dataset.kunci! });
       panel.hidden = true;
       dispatchEvent(new Event('rtl:isi-dimuat'));
       if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();

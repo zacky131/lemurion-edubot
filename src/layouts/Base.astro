@@ -16,7 +16,7 @@ const fullTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} â
 const desc = description ?? t('site.description');
 const path = Astro.url.pathname;
 const site = Astro.site ?? new URL('https://example.com');
-const GTAG_ID = 'GTM-NVP685N3';
+const GTAG_ID = 'G-RW7R1X1WRF';
 ---
 <!doctype html>
 <html lang={lang}
@@ -24,7 +24,7 @@ const GTAG_ID = 'GTM-NVP685N3';
       data-done={t('lesson.isdone')} data-markdone={t('lesson.markdone')}>
 <head>
   <meta charset="utf-8" />
-  {/* Google Analytics via the Google tag container. Consent mode first: nothing is stored
+  {/* Google Analytics (Google tag, gtag.js). Consent mode first: nothing is stored
        until the visitor allows statistics in the banner (choice kept in localStorage 'rtl-statistik').
        Ads storage is always denied: the site shows no ads. */}
   <script is:inline>
@@ -35,11 +35,10 @@ const GTAG_ID = 'GTM-NVP685N3';
       analytics_storage: localStorage.getItem('rtl-statistik') === 'ya' ? 'granted' : 'denied',
     });
   </script>
-  <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${GTAG_ID}`}></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+  <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`}></script>
+  <script is:inline define:vars={{ GTAG_ID }}>
     gtag('js', new Date());
+    gtag('config', GTAG_ID);
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>

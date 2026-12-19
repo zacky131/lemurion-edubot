@@ -1,4 +1,5 @@
 import type { LabStrings } from './id';
+import type { MachineId } from '../types';
 
 /** 3D Robotics Lab text (English). Same keys as id.ts. */
 const en: LabStrings = {
@@ -11,6 +12,7 @@ const en: LabStrings = {
   soundOn: 'Sound: on',
   soundOff: 'Sound: off',
   theme: 'Switch light/dark theme',
+  loadFailed: 'This mode failed to load. Check your connection and reload the page.',
   loading: 'Setting up the 3D workshop…',
   noWebgl: 'Your browser cannot show 3D (WebGL is off or unsupported). Try a recent Chrome/Firefox, or turn on graphics acceleration.',
   partCount: (n: number) => `${n} parts`,
@@ -63,6 +65,164 @@ const en: LabStrings = {
     finished: 'Show finished robot', step: (i: number, n: number) => `Step ${i} of ${n}`,
     intro: 'The workbench is empty. Press "Next" to fit the first part, or "Auto build".',
     done: 'Done! Every part is in place.', checklist: 'Assembly order',
+  },
+
+  wire: {
+    title: 'Wire It', boardLabel: 'Wiring board',
+    intro: 'Connect the right pins: drag from one pin to another, or click two pins in turn. Hover a block to see that part in 3D.',
+    start: 'Start with power: battery → switch → driver.',
+    count: (a: number, n: number) => `Wire ${a} of ${n}`,
+    hint: 'Hint', solve: 'Show all', reset: 'Reset', log: 'Why this wire?',
+    hintText: (a: string, b: string) => `Try connecting ${a} to ${b}.`,
+    solved: 'All wires shown. Read the reasons below, then try again from scratch.',
+    done: 'Done! Every wire is connected correctly. The robot is ready to power up.',
+    already: 'That wire is already in place.',
+    sameBlock: 'two pins on the same part are not wired to each other.',
+    short: 'that is a short circuit! Positive straight to GND can burn a wire or the battery.',
+    powerToSignal: 'a signal pin must never get supply voltage; it can kill the board.',
+    motorOnly: 'motor wires only go to the motor driver outputs.',
+    wrong: 'not quite. Look at the pin type (dot colour) and the pin names.',
+    kinds: { pwr: 'Power +', gnd: 'GND', sig: 'Signal', bus: 'Data bus', motor: 'Motor' },
+  },
+
+  code: {
+    title: 'Code It', editor: 'Program editor',
+    intro: 'Write a short Python-style program, press Run, and watch the 3D robot carry it out line by line.',
+    example: 'Example', run: '▶ Run', stop: '■ Stop', reset: 'Reset robot',
+    keys: 'Ctrl+Enter runs · Tab inserts 4 spaces · the line being executed is marked on the left.',
+    console: 'Output', reference: 'Available commands',
+    syntax: 'Also available: variables (x = 0.5), repeat 4:, for i in range(3):, while …:, if / elif / else:, + − * / %, comparisons, and / or / not, abs(), round(). Blocks are marked by a 4-space indent.',
+    printDoc: 'Show text or numbers in Output.',
+    running: 'Program running…', finished: '✓ Program finished.', stopped: '■ Stopped.',
+    line: (n: number) => `Line ${n}`,
+    err: {
+      syntax: (d: string) => `cannot read this${d ? ` near "${d}"` : ''}. Check brackets, commas and colons.`,
+      indent: (_: string) => 'the indentation does not match. Use multiples of 4 spaces, like the line above.',
+      block: (_: string) => 'a line ending in ":" needs a block below it, indented by 4 spaces.',
+      unknown: (d: string) => `"${d}" is not a command for this robot. See the command list below.`,
+      args: (d: string) => `wrong number of values for ${d}(…). See how it is used in the command list.`,
+      var: (d: string) => `variable "${d}" has no value yet.`,
+      type: (d: string) => `"${d}" is not a number.`,
+      loop: (_: string) => 'the loop ran too long without the robot moving. Can that while ever stop?',
+      zero: (_: string) => 'division by zero.',
+      host: (d: string) => d,
+      crash: (_: string) => 'the robot hit an obstacle! Program stopped. Try checking distance() before driving.',
+      notFlying: (_: string) => 'the drone is not flying yet. Call takeoff(1) first.',
+      badName: (d: string) => `unknown name: ${d}`,
+    },
+    examples: {
+      'rtl-rover': [
+        ['0.6 m square', '# Square: drive forward, then turn left, 4 times\nrepeat 4:\n    forward(0.6)\n    turn(90)\nprint("back at", x(), y())\n'],
+        ['Avoid obstacles', '# Keep driving; when the LiDAR sees something close, turn towards the freer side\nrepeat 40:\n    if distance() < 0.35:\n        if scan(90) > scan(-90):\n            turn(45)\n        else:\n            turn(-45)\n    else:\n        forward(0.1)\n'],
+      ],
+      'rover-arm': [
+        ['Pick up', '# Open, reach, close, lift, swing, release\ngrip(100)\npose("reach")\ngrip(0)\nservo("shoulder", 90)\nservo("base", 150)\ngrip(100)\npose("home")\n'],
+        ['Stop before the wall', '# Creep forward until the sonar reads < 0.25 m, then look left and right\nwhile distance() > 0.25:\n    forward(0.05)\nprint("stopped, distance", distance(), "m")\nservo("base", 45)\nservo("base", 135)\nservo("base", 90)\n'],
+      ],
+      'industrial-arm': [
+        ['Pick and place', '# Pick-and-place cycle, twice\nrepeat 2:\n    pose("pick")\n    joint("j5", -60)\n    wait(0.3)\n    movej(-35, 30, -20, 0, -40, 0)\n    pose("home")\n'],
+        ['Wrist test', '# Turn J6 in 90° steps with for\npose("reach")\nfor i in range(4):\n    joint("j6", i * 90)\njoint("j6", 0)\nhome()\n'],
+      ],
+      'robot-dog': [
+        ['Patrol', '# Walk, turn around, come back, sit\nstand()\nwalk(1.0)\nturn(180)\nwalk(1.0)\nturn(180)\nsit()\n'],
+        ['Nod and lean', '# The body moves, the feet stay put (inverse kinematics)\nfor i in range(3):\n    tilt(12, 0)\n    tilt(-12, 0)\ntilt(0, 10)\ntilt(0, -10)\ntilt(0, 0)\n'],
+      ],
+      'px4-drone': [
+        ['Square mission', '# Take off, fly a 1 m square, land\ntakeoff(1.2)\nrepeat 4:\n    forward(1.0)\n    yaw(90)\nland()\n'],
+        ['Step climb', '# Climb in 3 steps and log the altitude\ntakeoff(0.5)\nfor i in range(3):\n    takeoff(0.5 + (i + 1) * 0.4)\n    print("altitude", altitude(), "m")\n    wait(0.5)\nland()\n'],
+      ],
+    } as Record<MachineId, [string, string][]>,
+  },
+
+  sensors: {
+    title: 'Sensors', intro: 'Four small simulators: see what a sensor really measures, and why the reading is sometimes off.',
+    tabs: { lidar: 'LiDAR', sonar: 'Ultrasonic', servo: 'Servo PWM', battery: 'Battery' },
+    lidar: {
+      hint: 'Top view like RViz: the robot sits in the middle facing right (the x axis). Drag the boxes and posts to move them.',
+      canvas: '2D LiDAR scan simulation', points: 'points', front: 'front', nearest: 'nearest', pts: 'points/turn',
+      hz: 'Spin rate', noise: 'Noise ±2 cm', rays: 'Show rays', slow: 'Slow motion', reset: 'Reset obstacles',
+      explain: 'The LD06 measures about 4500 points per second. The faster it spins, the sparser the points: at 10 Hz they are 0.8° apart. Things behind other things are invisible (shadows), and a small object far away can slip between two rays.',
+    },
+    sonar: {
+      hint: 'Drag the orange plate. Sound bounces like light off a mirror: a tilted plate sends the echo somewhere else.',
+      canvas: 'Ultrasonic beam simulation', scope: 'Oscilloscope of the TRIG and ECHO pins',
+      angle: 'Plate tilt', temp: 'Air temperature', noEcho: 'No echo', noEchoLong: 'no echo: ECHO stays HIGH until the timeout (~38 ms) and pulseIn() returns 0.',
+      timeout: 'timeout 38 ms', dist: 'distance', assume343: 'If the code assumes 343 m/s:',
+      explain: 'The HC-SR04 sends eight 40 kHz pulses and then holds ECHO high until the echo returns. The speed of sound changes with temperature (331.3 + 0.606 × °C), so in a 35 °C room the reading drifts by a few millimetres per metre. Cloth, foam and tilted surfaces often return no echo at all.',
+    },
+    servo: {
+      hint: 'Hobby servos are driven by pulse width, not voltage: a 0.5–2.5 ms pulse every 20 ms.',
+      canvas: 'Servo PWM waveform and horn angle', pulse: 'Pulse width', angleOut: 'Angle',
+      joint: 'Servo to drive', limit: 'Outside 600–2400 µs, cheap servos can hit their mechanical stop and buzz.',
+      notArm: 'Pick Rover + Arm to see a servo in the 3D arm follow along.', tryArm: 'Try it on Rover + Arm',
+      explain: 'The frequency is always 50 Hz; only the pulse width changes. 1.5 ms = centre (90°). The circuit inside the servo compares the pulse with a potentiometer on the shaft and turns the motor until they match: a small feedback loop inside every servo.',
+    },
+    battery: {
+      hint: 'Pick a battery pack and a load current. Dashed line = voltage with no load; thick line = voltage under load.',
+      mains: 'The industrial arm runs on mains power, not a battery. Here you can try the other robots\u2019 packs.',
+      canvas: 'Battery discharge curve', pack: 'Battery pack', load: 'Load current', soc: 'State of charge',
+      cutoff: 'cut-off', nominal: 'nominal', power: 'power', runtime: 'Runtime', until: 'until', cell: 'cell',
+      at: 'At', sag: 'sag', divider: '10k/3.3k divider',
+      overCurrent: 'Current above the cell limit: the battery runs hot and ages fast.',
+      belowCut: 'Below the cut-off voltage: the BMS will disconnect the pack.',
+      explain: 'Voltage sags under load because of each cell\u2019s internal resistance (V = I × R). The higher the current, the sooner the voltage hits the cut-off, so runtime is shorter than capacity ÷ current. The RTL Rover reads its battery voltage on pin A6 through a voltage divider so it can warn you.',
+    },
+  },
+
+  schem: {
+    title: 'Schematics', intro: 'Diagrams you can touch: change values, flip switches, drag targets and see the result straight away.',
+    tabs: { blocks: 'Block diagram', hbridge: 'H-bridge', wiring: 'Sensor wiring', power: 'Power', pinout: 'Nano pinout', pid: 'PID', ik: '2-link IK' },
+    blockKinds: { sense: 'Sensor', brain: 'Brain / computer', actuator: 'Actuator', power: 'Power' },
+    blocksHint: 'Data and power flow in this robot. Click a block to see the part in 3D.',
+    blocksExplain: 'The same pattern shows up in almost every robot: sensors → brain → actuators, with power kept separate. A big computer (ROS 2) decides "where to", a small microcontroller handles "how much PWM right now".',
+    hb: {
+      hint: 'Click switches S1–S4. Four switches around a motor can reverse the current, so the motor runs both ways.',
+      result: 'Result', fwd: 'Forward', rev: 'Reverse', brake: 'Brake', coast: 'Coast', tableTitle: 'TB6612 truth table (one channel)',
+      state: {
+        fwd: 'Forward: current flows S1 → motor → S4. The 3D wheels turn too.',
+        rev: 'Reverse: current flows S3 → motor → S2, the other way.',
+        brake: 'Brake: both motor terminals are tied together, so the motor fights its own spin and stops fast.',
+        coast: 'Coast: no current, the motor slows down on friction alone.',
+        short: 'SHORT CIRCUIT! Two switches on one side connect V+ straight to GND (shoot-through).',
+      },
+      explain: 'Driver chips like the TB6612 and L298N contain an H-bridge made of transistors, and their logic prevents shoot-through. PWM on the speed pin switches the bridge on and off thousands of times per second to set the speed.',
+    },
+    wiring: {
+      divTitle: 'Voltage divider', divHint: 'Two resistors bring a voltage down to a level that is safe for a microcontroller pin.',
+      vin: 'Input voltage', limit: 'Pin limit', current: 'current', over: (v: string) => `Vout is above ${v} V: the pin can be damaged.`,
+      presetEcho: 'ECHO 5 V → Raspberry Pi 3.3 V', presetBatt: 'RTL battery → A6',
+      i2cTitle: 'I²C bus',
+      i2cExplain: 'I²C needs only two wires (SDA data, SCL clock) for many devices. Each device has its own address (MPU6050 = 0x68). The pins are open-drain, so 4.7 kΩ pull-up resistors pull the lines HIGH; many modules already carry them.',
+    },
+    power: {
+      hint: 'From the battery to every load. Click a row to see the part in 3D.',
+      in: 'in', phase: 'phase', total: 'Total power', from: 'from', runtime: 'Estimated runtime', usable: '85 % of capacity',
+      load: 'Motor load', idle: '(idle)', stall: '(stalled!)',
+      blown: (n: string) => `${n} blown! The current is above its rating. That is how a fuse protects the wiring when a motor stalls.`,
+      explain: 'A DC-DC converter changes voltage with a small loss (η). Seen from the battery, a 5 V 1 A load draws only about 0.5 A at 11 V. A linear regulator (like the L298N\u2019s built-in 5 V) burns the voltage difference as heat.',
+    },
+    pins: {
+      map: 'Pin map', pick: 'Hover or click a pin to see what it does.', unused: 'Not used on this robot.',
+      otherMachine: 'This robot does not use an Arduino Nano. The pin maps below come from the two wheeled robots.',
+      legend: { used: 'Used', pwr: 'Power', gnd: 'GND', free: 'Free' },
+      explain: 'Not all pins are equal: PWM only on D3, D5, D6, D9, D10, D11; hardware interrupts only on D2 and D3; I²C is always A4/A5; A6 and A7 are analog-only. D0/D1 carry USB serial, so leave them alone while connected to a laptop.',
+    },
+    pid: {
+      hint: 'The RTL Rover wheel speed loop, exactly as in the firmware: PWM = KF × target + KP × error + integral + KD × derivative, 50 times per second.',
+      canvas: 'Wheel speed control step response', setpoint: 'Target speed', disturb: 'Extra load at t = 1.8 s (carpet/ramp)',
+      load: 'load', rise: 'rise', overshoot: 'overshoot', settle: 'settle', sserr: 'final error', saturated: 'PWM hits 255', firmware: 'Firmware command',
+      legendSp: 'Target', legendW: 'Wheel speed', legendU: 'PWM',
+      presetFw: 'RTL firmware', presetP: 'P only', presetNoFf: 'No feed-forward', presetWild: 'Too aggressive',
+      explain: 'KF (feed-forward) gives the expected PWM straight away, so the PID only corrects the rest. P alone always leaves an error; I removes it and fights the load; D amplifies encoder noise, which is why KD is 0 in the firmware. Send new values from the Serial Monitor: G <kf> <kp> <ki> <kd>.',
+    },
+    ik: {
+      hint: 'Drag the target. Inverse kinematics finds the shoulder and elbow angles that put the arm tip (105 + 90 mm) exactly on it.',
+      canvas: 'Two-link arm inverse kinematics', dist: 'distance',
+      unreachable: 'Out of reach: the arm stretches towards the target.', limits: 'A solution exists, but it is outside the 0–180° servo range.',
+      ok: 'Reachable. Thin line = the second solution (elbow down).', level: 'Keep the gripper level (the wrist is solved too)',
+      notArm: 'Pick Rover + Arm to see the 3D arm follow the target.', tryArm: 'Try it on Rover + Arm',
+      explain: 'A point usually has two solutions: elbow up or elbow down. The robot dog\u2019s legs use the same formula (thigh + shin) with the knee bending backwards. A 6-axis arm needs 3D IK, but its spherical wrist lets it be split into small problems like this one.',
+    },
   },
 
   parts: {

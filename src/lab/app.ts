@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { SceneManager, type ViewPreset } from './scene/SceneManager';
 import { BUILDERS } from './machines';
 import { DEFAULT_MACHINE, DEFAULT_MODE, MACHINE_ORDER, MODE_ORDER } from './catalog';
-import { MODES } from './modes';
+import { MODES, type ModeFactory } from './modes';
 import { sound } from './sound';
 import { lacak } from '../scripts/lacak';
 import id from './i18n/id';
@@ -43,6 +43,7 @@ export class LabApp {
   private panel: HTMLElement;
   private inspected: string | null = null;
   private trackTimer = 0;
+  private loadToken = 0;
 
   constructor(private root: HTMLElement) {
     this.lang = root.dataset.lang === 'en' ? 'en' : 'id';
@@ -62,15 +63,17 @@ export class LabApp {
     this.machineId = m && MACHINE_ORDER.includes(m) ? m : DEFAULT_MACHINE;
     this.modeId = md && MODE_ORDER.includes(md) ? md : DEFAULT_MODE;
     this.bindChrome();
-    this.load();
+    void this.load();
     this.$('[data-lab-loading]').hidden = true;
     this.scene.start();
   }
 
   // ---------- machine & mode ----------
   /** (Re)build the current machine and (re)enter the current mode: a clean slate. */
-  private load() {
+  private async load() {
+    const token = ++this.loadToken;
     this.mode?.exit();
+    this.mode = null;
     if (this.machine) this.machine.dispose();
     this.machine = BUILDERS[this.machineId]();
     this.state = this.machine.defaults();
@@ -79,23 +82,36 @@ export class LabApp {
     this.scene.setMachine(this.machine);
     this.scene.setLabels(this.labelsOn, (p) => this.partName(p.id));
     this.closeInspector();
-    this.mode = (MODES[this.modeId] ?? MODES[DEFAULT_MODE]!)();
+    this.paintChrome();
+    let make: ModeFactory;
+    try {
+      make = await (MODES[this.modeId] ?? MODES[DEFAULT_MODE]!)();
+    } catch {
+      // offline or a stale deploy: the chunk could not be fetched
+      if (token === this.loadToken) this.panel.replaceChildren(Object.assign(document.createElement('p'), { className: 'lab-hint', textContent: this.t.loadFailed }));
+      return;
+    }
+    if (token !== this.loadToken) return;   // the reader switched again while the chunk was loading
+    this.mode = make();
     this.mode.enter(this, this.panel);
     this.paintChrome();
   }
+
+  /** Rebuild the machine in its home pose and restart the current mode. */
+  reload() { void this.load(); }
 
   setMachine(mid: MachineId) {
     if (mid === this.machineId) return;
     this.machineId = mid;
     sound.tick();
-    this.load();
+    void this.load();
   }
 
   setMode(mid: ModeId) {
     if (mid === this.modeId || !MODE_ORDER.includes(mid)) return;
     this.modeId = mid;
     sound.tick();
-    this.load();
+    void this.load();
   }
 
   // ---------- per frame ----------
@@ -174,7 +190,7 @@ export class LabApp {
       rot.checked = false; this.scene.setAutoRotate(false);
       lb.checked = false; this.labelsOn = false; this.scene.setLabels(false);
       this.closeInspector();
-      this.load();
+      void this.load();
     });
 
     const insp = this.$('[data-lab-inspector]');

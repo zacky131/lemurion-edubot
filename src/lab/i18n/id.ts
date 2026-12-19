@@ -1,4 +1,6 @@
 /** Teks Lab Robotika 3D (Bahasa Indonesia). en.ts harus punya kunci yang sama (dicek oleh TypeScript). */
+import type { MachineId } from '../types';
+
 const id = {
   title: 'Lab Robotika 3D',
   lead: 'Bongkar, rakit, dan kendarai lima robot di browser. Semua model dibuat dari bentuk dasar, jadi tetap ringan di laptop biasa.',
@@ -10,6 +12,7 @@ const id = {
   soundOff: 'Suara: mati',
   theme: 'Ganti tema terang/gelap',
   loading: 'Menyiapkan bengkel 3D…',
+  loadFailed: 'Mode ini gagal dimuat. Periksa koneksi lalu muat ulang halaman.',
   noWebgl: 'Browser-mu tidak bisa menampilkan 3D (WebGL mati atau tidak didukung). Coba Chrome/Firefox terbaru, atau nyalakan akselerasi grafis.',
   partCount: (n: number) => `${n} komponen`,
 
@@ -61,6 +64,164 @@ const id = {
     finished: 'Lihat robot jadi', step: (i: number, n: number) => `Langkah ${i} dari ${n}`,
     intro: 'Meja kerja kosong. Tekan "Lanjut" untuk memasang komponen pertama, atau "Rakit otomatis".',
     done: 'Selesai! Semua komponen terpasang.', checklist: 'Urutan perakitan',
+  },
+
+  wire: {
+    title: 'Kabel', boardLabel: 'Papan pengkabelan',
+    intro: 'Sambungkan pin yang benar: seret dari satu pin ke pin lain, atau klik dua pin bergantian. Arahkan kursor ke kotak untuk melihat komponennya di 3D.',
+    start: 'Mulai dari daya: baterai → saklar → driver.',
+    count: (a: number, n: number) => `Kabel ${a} dari ${n}`,
+    hint: 'Petunjuk', solve: 'Tunjukkan semua', reset: 'Ulang', log: 'Kenapa kabel ini?',
+    hintText: (a: string, b: string) => `Coba sambungkan ${a} ke ${b}.`,
+    solved: 'Semua kabel ditampilkan. Baca alasannya di bawah, lalu coba lagi dari awal.',
+    done: 'Selesai! Semua kabel tersambung dengan benar. Robot siap dinyalakan.',
+    already: 'Kabel itu sudah terpasang.',
+    sameBlock: 'dua pin di komponen yang sama tidak disambung langsung.',
+    short: 'itu korsleting! Positif langsung ke GND bisa membakar kabel atau baterai.',
+    powerToSignal: 'pin sinyal tidak boleh diberi tegangan daya, bisa merusak papan.',
+    motorOnly: 'kabel motor hanya ke keluaran driver motor.',
+    wrong: 'belum tepat. Perhatikan jenis pin (warna titik) dan nama pinnya.',
+    kinds: { pwr: 'Daya +', gnd: 'GND', sig: 'Sinyal', bus: 'Bus data', motor: 'Motor' },
+  },
+
+  code: {
+    title: 'Kode', editor: 'Editor program',
+    intro: 'Tulis program pendek bergaya Python, tekan Jalankan, dan lihat robot 3D mengerjakannya baris demi baris.',
+    example: 'Contoh', run: '▶ Jalankan', stop: '■ Stop', reset: 'Ulang robot',
+    keys: 'Ctrl+Enter menjalankan · Tab menambah 4 spasi · baris yang sedang dikerjakan ditandai di kiri.',
+    console: 'Keluaran', reference: 'Perintah yang tersedia',
+    syntax: 'Juga bisa: variabel (x = 0.5), repeat 4:, for i in range(3):, while …:, if / elif / else:, operator + − * / %, perbandingan, and / or / not, abs(), round(). Blok ditandai dengan indentasi 4 spasi.',
+    printDoc: 'Tampilkan teks atau angka di Keluaran.',
+    running: 'Program berjalan…', finished: '✓ Program selesai.', stopped: '■ Dihentikan.',
+    line: (n: number) => `Baris ${n}`,
+    err: {
+      syntax: (d: string) => `penulisan tidak dikenali${d ? ` di dekat "${d}"` : ''}. Periksa tanda kurung, koma, dan titik dua.`,
+      indent: (_: string) => 'indentasi tidak cocok. Gunakan kelipatan 4 spasi seperti baris di atasnya.',
+      block: (_: string) => 'baris yang berakhir dengan ":" perlu blok di bawahnya, menjorok 4 spasi.',
+      unknown: (d: string) => `perintah "${d}" tidak ada untuk robot ini. Lihat daftar perintah di bawah.`,
+      args: (d: string) => `jumlah nilai untuk ${d}(…) tidak sesuai. Lihat contoh pemakaiannya di daftar perintah.`,
+      var: (d: string) => `variabel "${d}" belum diberi nilai.`,
+      type: (d: string) => `"${d}" bukan angka.`,
+      loop: (_: string) => 'perulangan terlalu lama tanpa gerakan robot. Apakah while-nya bisa berhenti?',
+      zero: (_: string) => 'pembagian dengan nol.',
+      host: (d: string) => d,
+      crash: (_: string) => 'robot menabrak rintangan! Program dihentikan. Coba cek distance() sebelum maju.',
+      notFlying: (_: string) => 'drone belum terbang. Panggil takeoff(1) dulu.',
+      badName: (d: string) => `nama tidak dikenal: ${d}`,
+    },
+    examples: {
+      'rtl-rover': [
+        ['Persegi 0,6 m', '# Persegi: maju lalu belok kiri, 4 kali\nrepeat 4:\n    forward(0.6)\n    turn(90)\nprint("kembali di", x(), y())\n'],
+        ['Hindari rintangan', '# Maju terus; kalau LiDAR melihat rintangan dekat, belok ke sisi yang lebih lega\nrepeat 40:\n    if distance() < 0.35:\n        if scan(90) > scan(-90):\n            turn(45)\n        else:\n            turn(-45)\n    else:\n        forward(0.1)\n'],
+      ],
+      'rover-arm': [
+        ['Ambil benda', '# Buka capit, jangkau, tutup, angkat, putar, lepas\ngrip(100)\npose("reach")\ngrip(0)\nservo("shoulder", 90)\nservo("base", 150)\ngrip(100)\npose("home")\n'],
+        ['Berhenti sebelum menabrak', '# Maju pelan sampai sonar membaca < 0,25 m, lalu tengok kiri-kanan\nwhile distance() > 0.25:\n    forward(0.05)\nprint("berhenti, jarak", distance(), "m")\nservo("base", 45)\nservo("base", 135)\nservo("base", 90)\n'],
+      ],
+      'industrial-arm': [
+        ['Ambil dan taruh', '# Siklus ambil-taruh, 2 kali\nrepeat 2:\n    pose("pick")\n    joint("j5", -60)\n    wait(0.3)\n    movej(-35, 30, -20, 0, -40, 0)\n    pose("home")\n'],
+        ['Uji pergelangan', '# Putar J6 per 90° dengan for\npose("reach")\nfor i in range(4):\n    joint("j6", i * 90)\njoint("j6", 0)\nhome()\n'],
+      ],
+      'robot-dog': [
+        ['Patroli', '# Jalan, putar balik, kembali, duduk\nstand()\nwalk(1.0)\nturn(180)\nwalk(1.0)\nturn(180)\nsit()\n'],
+        ['Angguk dan miring', '# Badan bergerak, kaki tetap di lantai (inverse kinematics)\nfor i in range(3):\n    tilt(12, 0)\n    tilt(-12, 0)\ntilt(0, 10)\ntilt(0, -10)\ntilt(0, 0)\n'],
+      ],
+      'px4-drone': [
+        ['Misi persegi', '# Lepas landas, terbang persegi 1 m, mendarat\ntakeoff(1.2)\nrepeat 4:\n    forward(1.0)\n    yaw(90)\nland()\n'],
+        ['Naik bertahap', '# Naik 3 tingkat sambil mencatat ketinggian\ntakeoff(0.5)\nfor i in range(3):\n    takeoff(0.5 + (i + 1) * 0.4)\n    print("ketinggian", altitude(), "m")\n    wait(0.5)\nland()\n'],
+      ],
+    } as Record<MachineId, [string, string][]>,
+  },
+
+  sensors: {
+    title: 'Sensor', intro: 'Empat simulator kecil: lihat apa yang sebenarnya diukur sensor, dan kenapa hasilnya kadang meleset.',
+    tabs: { lidar: 'LiDAR', sonar: 'Ultrasonik', servo: 'Servo PWM', battery: 'Baterai' },
+    lidar: {
+      hint: 'Tampak atas seperti RViz: robot di tengah menghadap kanan (sumbu x). Seret kotak dan tiang untuk memindahkannya.',
+      canvas: 'Simulasi pindaian LiDAR 2D', points: 'titik', front: 'depan', nearest: 'terdekat', pts: 'titik/putaran',
+      hz: 'Frekuensi putar', noise: 'Derau ±2 cm', rays: 'Tampilkan sinar', slow: 'Gerak lambat', reset: 'Kembalikan rintangan',
+      explain: 'LD06 mengukur sekitar 4500 titik per detik. Makin cepat berputar, makin jarang titiknya: di 10 Hz jaraknya 0,8° per titik. Benda di belakang benda lain tidak terlihat (bayangan), dan benda kecil di jauh bisa lolos di antara dua sinar.',
+    },
+    sonar: {
+      hint: 'Seret pelat oranye. Suara memantul seperti cermin: pelat yang miring memantulkan gema ke arah lain.',
+      canvas: 'Simulasi sorotan sensor ultrasonik', scope: 'Osiloskop pin TRIG dan ECHO',
+      angle: 'Kemiringan pelat', temp: 'Suhu udara', noEcho: 'Tidak ada gema', noEchoLong: 'tidak ada gema: pin ECHO tetap HIGH sampai batas waktu (~38 ms), pulseIn() mengembalikan 0.',
+      timeout: 'timeout 38 ms', dist: 'jarak', assume343: 'Kalau kode memakai 343 m/s:',
+      explain: 'HC-SR04 mengirim 8 pulsa 40 kHz lalu menaikkan ECHO sampai gemanya kembali. Kecepatan suara berubah dengan suhu (331,3 + 0,606 × °C), jadi di ruangan 35 °C hasilnya bisa meleset beberapa milimeter per meter. Kain, busa, dan permukaan miring sering tidak memantulkan gema sama sekali.',
+    },
+    servo: {
+      hint: 'Servo hobi dikendalikan lebar pulsa, bukan tegangan: pulsa 0,5–2,5 ms setiap 20 ms.',
+      canvas: 'Gelombang PWM servo dan sudut tuas', pulse: 'Lebar pulsa', angleOut: 'Sudut',
+      joint: 'Servo yang digerakkan', limit: 'Di luar 600–2400 µs, servo murah bisa menabrak batas mekanisnya dan berdengung.',
+      notArm: 'Pilih Rover + Lengan untuk melihat servo di lengan 3D ikut bergerak.', tryArm: 'Coba di Rover + Lengan',
+      explain: 'Frekuensinya selalu 50 Hz; yang berubah hanya lebar pulsa. 1,5 ms = tengah (90°). Rangkaian di dalam servo membandingkan pulsa dengan potensiometer di poros, lalu memutar motor sampai keduanya cocok: itu kontrol umpan balik kecil di dalam servo.',
+    },
+    battery: {
+      hint: 'Pilih paket baterai dan arus beban. Garis putus-putus = tegangan tanpa beban; garis tebal = tegangan saat dipakai.',
+      mains: 'Lengan industri memakai listrik PLN, bukan baterai. Di sini kamu bisa mencoba paket baterai robot lain.',
+      canvas: 'Kurva pengosongan baterai', pack: 'Paket baterai', load: 'Arus beban', soc: 'Sisa muatan',
+      cutoff: 'batas', nominal: 'nominal', power: 'daya', runtime: 'Waktu pakai', until: 'sampai', cell: 'sel',
+      at: 'Pada', sag: 'turun', divider: 'pembagi 10k/3,3k',
+      overCurrent: 'Arus melebihi batas sel: baterai panas dan umurnya pendek.',
+      belowCut: 'Di bawah batas tegangan: BMS akan memutus daya.',
+      explain: 'Tegangan turun saat diberi beban karena hambatan dalam sel (V = I × R). Makin besar arus, makin cepat tegangan menyentuh batas, jadi waktu pakai lebih pendek dari sekadar kapasitas ÷ arus. RTL Rover membaca tegangan baterai di pin A6 lewat pembagi tegangan agar bisa memberi peringatan.',
+    },
+  },
+
+  schem: {
+    title: 'Skema', intro: 'Diagram yang bisa disentuh: ubah nilai, klik saklar, seret target, dan lihat hasilnya langsung.',
+    tabs: { blocks: 'Diagram blok', hbridge: 'H-bridge', wiring: 'Kabel sensor', power: 'Distribusi daya', pinout: 'Pinout Nano', pid: 'PID', ik: 'IK 2 link' },
+    blockKinds: { sense: 'Sensor', brain: 'Otak / komputer', actuator: 'Aktuator', power: 'Daya' },
+    blocksHint: 'Aliran data dan daya di robot ini. Klik kotak untuk melihat komponennya di 3D.',
+    blocksExplain: 'Pola yang sama muncul di hampir semua robot: sensor → otak → aktuator, dengan daya terpisah. Komputer besar (ROS 2) memikirkan "ke mana", mikrokontroler kecil mengurus "berapa PWM sekarang".',
+    hb: {
+      hint: 'Klik saklar S1–S4. Empat saklar di sekitar motor bisa membalik arah arus, jadi motor bisa maju dan mundur.',
+      result: 'Hasil', fwd: 'Maju', rev: 'Mundur', brake: 'Rem', coast: 'Lepas', tableTitle: 'Tabel kebenaran TB6612 (satu kanal)',
+      state: {
+        fwd: 'Maju: arus mengalir S1 → motor → S4. Roda 3D ikut berputar.',
+        rev: 'Mundur: arus mengalir S3 → motor → S2, arah sebaliknya.',
+        brake: 'Rem: kedua kaki motor tersambung, motor melawan putarannya sendiri dan cepat berhenti.',
+        coast: 'Lepas: tidak ada arus, motor berhenti pelan karena gesekan.',
+        short: 'KORSLETING! Dua saklar di satu sisi menyambung V+ langsung ke GND (shoot-through).',
+      },
+      explain: 'Chip driver seperti TB6612 dan L298N berisi H-bridge dari transistor, dan logikanya mencegah shoot-through. PWM di pin kecepatan menyalakan-mematikan jembatan ribuan kali per detik untuk mengatur kecepatan.',
+    },
+    wiring: {
+      divTitle: 'Pembagi tegangan', divHint: 'Dua resistor menurunkan tegangan agar aman untuk pin mikrokontroler.',
+      vin: 'Tegangan masuk', limit: 'Batas pin', current: 'arus', over: (v: string) => `Vout melebihi ${v} V: pin bisa rusak.`,
+      presetEcho: 'ECHO 5 V → Raspberry Pi 3,3 V', presetBatt: 'Baterai RTL → A6',
+      i2cTitle: 'Bus I²C',
+      i2cExplain: 'I²C hanya butuh dua kabel (SDA data, SCL clock) untuk banyak perangkat. Setiap perangkat punya alamat sendiri (MPU6050 = 0x68). Pin-nya open-drain, jadi resistor pull-up 4,7 kΩ menarik garis ke HIGH; banyak modul sudah membawanya.',
+    },
+    power: {
+      hint: 'Dari baterai ke setiap beban. Klik baris untuk melihat komponennya di 3D.',
+      in: 'masuk', phase: 'fasa', total: 'Total daya', from: 'dari', runtime: 'Perkiraan waktu pakai', usable: '85 % kapasitas',
+      load: 'Beban motor', idle: '(diam)', stall: '(macet!)',
+      blown: (n: string) => `${n} putus! Arus melebihi rating. Begitulah sekring melindungi kabel saat motor macet.`,
+      explain: 'Converter DC-DC mengubah tegangan dengan sedikit rugi (η). Dari sisi baterai, beban 5 V 1 A hanya menarik sekitar 0,5 A di 11 V. Regulator linear (seperti 5 V bawaan L298N) membuang selisih tegangannya sebagai panas.',
+    },
+    pins: {
+      map: 'Peta pin', pick: 'Arahkan atau klik pin untuk melihat fungsinya.', unused: 'Tidak dipakai di robot ini.',
+      otherMachine: 'Robot ini tidak memakai Arduino Nano. Peta pin di bawah dari dua robot beroda.',
+      legend: { used: 'Dipakai', pwr: 'Daya', gnd: 'GND', free: 'Bebas' },
+      explain: 'Tidak semua pin sama: PWM hanya di D3, D5, D6, D9, D10, D11; interrupt hardware hanya D2 dan D3; I²C selalu A4/A5; A6 dan A7 hanya bisa analog. D0/D1 dipakai USB serial, jadi jangan dipakai saat terhubung ke laptop.',
+    },
+    pid: {
+      hint: 'Loop kecepatan roda RTL Rover, sama persis dengan firmware: PWM = KF × target + KP × galat + integral + KD × turunan, 50 kali per detik.',
+      canvas: 'Respon langkah kontrol kecepatan roda', setpoint: 'Target kecepatan', disturb: 'Beban tambahan di t = 1,8 s (karpet/tanjakan)',
+      load: 'beban', rise: 'naik', overshoot: 'lewat', settle: 'stabil', sserr: 'galat akhir', saturated: 'PWM mentok 255', firmware: 'Perintah ke firmware',
+      legendSp: 'Target', legendW: 'Kecepatan roda', legendU: 'PWM',
+      presetFw: 'Firmware RTL', presetP: 'P saja', presetNoFf: 'Tanpa umpan maju', presetWild: 'Terlalu agresif',
+      explain: 'KF (umpan maju) langsung memberi PWM perkiraan, jadi PID hanya membetulkan sisanya. P saja selalu menyisakan galat; I menghapusnya dan melawan beban; D memperkuat derau encoder, karena itu KD di firmware 0. Kirim nilai baru lewat Serial Monitor: G <kf> <kp> <ki> <kd>.',
+    },
+    ik: {
+      hint: 'Seret target. Inverse kinematics menghitung sudut bahu dan siku agar ujung lengan (105 + 90 mm) tepat di target.',
+      canvas: 'Inverse kinematics lengan dua link', dist: 'jarak',
+      unreachable: 'Di luar jangkauan: lengan diregangkan ke arah target.', limits: 'Solusi ada, tapi di luar rentang servo 0–180°.',
+      ok: 'Bisa dijangkau. Garis tipis = solusi kedua (siku di bawah).', level: 'Jaga capit tetap datar (pergelangan ikut dihitung)',
+      notArm: 'Pilih Rover + Lengan untuk melihat lengan 3D mengikuti target.', tryArm: 'Coba di Rover + Lengan',
+      explain: 'Untuk satu titik biasanya ada dua solusi: siku di atas atau di bawah. Kaki robot anjing memakai rumus yang sama (paha + tulang kering) dengan lutut menekuk ke belakang. Lengan 6 sumbu butuh IK 3D, tapi pergelangan sferis membuatnya bisa dipecah jadi soal kecil seperti ini.',
+    },
   },
 
   /** [nama, ringkasan, kenapa dipasang di situ (langkah rakit)] */

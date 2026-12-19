@@ -169,7 +169,9 @@ export function buildDog(): Machine {
     animate(dt, state) {
       ldHead.rotation.y += dt * 2 * Math.PI;
       const adv = pose(dt, state);
-      return adv ? { move: [adv, 0] } : undefined;
+      if (!adv) return undefined;
+      // Code mode can turn while trotting (state.turn, deg/s) and trot on the spot (state.fwd = 0)
+      return { move: [adv * Number(state.fwd ?? 1), 0], turn: Number(state.turn ?? 0) * DEG * dt };
     },
     dispose: () => disposeTree(r),
   };

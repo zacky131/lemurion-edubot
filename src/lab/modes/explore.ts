@@ -5,10 +5,11 @@
  */
 import * as THREE from 'three';
 import type { LabApp, LabMode } from '../app';
-import { collides, defaultArena, isWall, rayHit, type Arena } from '../engine/arena';
+import { collides, defaultArena, rayHit, type Arena } from '../engine/arena';
+import { addArenaMeshes, disposeProps, w3 } from '../engine/arenaScene';
 import { el, renderControls, section } from './ui';
 
-const COLORS = { wall: 0xd9d0bd, box: 0xc9a46a, post: 0x6a47c2, scan: 0xe0453a, range: 0x2a62c9, cmd: 0xd9952b, trail: 0x0b6e69 };
+const COLORS = { scan: 0xe0453a, range: 0x2a62c9, cmd: 0xd9952b, trail: 0x0b6e69 };
 const N_RAYS = 120, SCAN_MAX = 4, RANGE_MAX = 4, SONAR_HALF = 7.5 * (Math.PI / 180), TRAIL = 800;
 
 export function exploreMode(): LabMode {
@@ -25,24 +26,10 @@ export function exploreMode(): LabMode {
   let trail: { line: THREE.Line; pos: Float32Array; n: number } | null = null;
   let crashEl: HTMLElement | null = null;
 
-  const w3 = (x: number, y: number, h: number) => new THREE.Vector3(x, h, -y); // ROS plane → three
-
   function buildArena() {
     arena = defaultArena();
     const props = app.scene.props;
-    for (const b of arena.boxes) {
-      const wall = isWall(b), h = wall ? 0.25 : 0.3;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, h, b.h), new THREE.MeshStandardMaterial({ color: wall ? COLORS.wall : COLORS.box, roughness: 0.9 }));
-      mesh.position.copy(w3(b.x, b.y, h / 2));
-      mesh.castShadow = mesh.receiveShadow = true;
-      props.add(mesh);
-    }
-    for (const c of arena.circles) {
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(c.r, c.r, 0.45, 28), new THREE.MeshStandardMaterial({ color: COLORS.post, roughness: 0.7 }));
-      mesh.position.copy(w3(c.x, c.y, 0.225));
-      mesh.castShadow = true;
-      props.add(mesh);
-    }
+    addArenaMeshes(props, arena);
     const topics = app.machine.drive!.topics;
     if (topics.includes('/scan')) {
       const pos = new Float32Array(N_RAYS * 6), hit = new Float32Array(N_RAYS * 3);
@@ -70,17 +57,6 @@ export function exploreMode(): LabMode {
     trail = { line: new THREE.Line(tg, new THREE.LineBasicMaterial({ color: COLORS.trail })), pos: tpos, n: 0 };
     trail.line.frustumCulled = false;
     props.add(trail.line);
-  }
-
-  function clearProps() {
-    const props = app.scene.props;
-    props.traverse((o) => {
-      const m = o as THREE.Mesh;
-      m.geometry?.dispose();
-      const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-      if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose();
-    });
-    props.clear();
   }
 
   function recenter() {
@@ -258,7 +234,7 @@ export function exploreMode(): LabMode {
     },
     exit() {
       ac.abort();
-      if (app) clearProps();
+      if (app) disposeProps(app.scene.props);
       keys.clear();
     },
   };

@@ -9,6 +9,7 @@ import { BUILDERS } from './machines';
 import { DEFAULT_MACHINE, DEFAULT_MODE, MACHINE_ORDER, MODE_ORDER } from './catalog';
 import { MODES, type ModeFactory } from './modes';
 import { sound } from './sound';
+import { bridgeStrip } from './bridge';
 import { lacak } from '../scripts/lacak';
 import id from './i18n/id';
 import en from './i18n/en';
@@ -23,6 +24,10 @@ export interface LabMode {
   partState?(part: Part): { visible: boolean; explode: number };
   /** May the machine drive / walk / fly in this mode? */
   allowsMotion?: boolean;
+  /** A part was clicked in 3D; return true to consume it (no inspector card). */
+  pick?(partId: string | null): boolean;
+  /** Hide part names (tooltip, labels) while the mode runs, e.g. a game that asks for them. */
+  hideNames?: boolean;
 }
 
 export class LabApp {
@@ -39,6 +44,8 @@ export class LabApp {
   motion = { v: 0, w: 0 };
   explode = 0;
   labelsOn = false;
+  /** Part to open first when entering the Parts mode (set by the inspector's "Open in Parts"). */
+  focusPart: string | null = null;
   private $: <T extends HTMLElement = HTMLElement>(s: string) => T;
   private panel: HTMLElement;
   private inspected: string | null = null;
@@ -53,7 +60,7 @@ export class LabApp {
     this.scene = new SceneManager(this.$('[data-lab-stage]'), this.$('[data-lab-labels]'));
     this.scene.onFrame = (dt) => this.frame(dt);
     this.scene.onHover = (pid, x, y) => this.tooltip(pid, x, y);
-    this.scene.onPick = (pid) => this.inspect(pid);
+    this.scene.onPick = (pid) => { if (!this.mode?.pick?.(pid)) this.inspect(pid); };
   }
 
   start() {
@@ -80,7 +87,7 @@ export class LabApp {
     this.pose = { x: 0, y: 0, th: 0 };
     this.motion = { v: 0, w: 0 };
     this.scene.setMachine(this.machine);
-    this.scene.setLabels(this.labelsOn, (p) => this.partName(p.id));
+    this.scene.setLabels(false);
     this.closeInspector();
     this.paintChrome();
     let make: ModeFactory;
@@ -94,6 +101,8 @@ export class LabApp {
     if (token !== this.loadToken) return;   // the reader switched again while the chunk was loading
     this.mode = make();
     this.mode.enter(this, this.panel);
+    this.panel.append(bridgeStrip(this.lang, this.machineId, this.modeId));
+    this.applyLabels();
     this.paintChrome();
   }
 
@@ -110,6 +119,15 @@ export class LabApp {
   setMode(mid: ModeId) {
     if (mid === this.modeId || !MODE_ORDER.includes(mid)) return;
     this.modeId = mid;
+    sound.tick();
+    void this.load();
+  }
+
+  /** Switch machine and mode in one load (links from the quiz and the compare table). */
+  goTo(machine: MachineId, mode: ModeId) {
+    if (!MODE_ORDER.includes(mode)) return;
+    this.machineId = machine;
+    this.modeId = mode;
     sound.tick();
     void this.load();
   }
@@ -140,6 +158,12 @@ export class LabApp {
       const h = (this.machine.focusHeight?.() ?? 0) + this.scene.size * 0.5;
       this.scene.follow(new THREE.Vector3(this.pose.x, h, -this.pose.y));
     }
+  }
+
+  /** Labels follow the HUD checkbox unless the mode hides names. */
+  applyLabels() {
+    const on = this.labelsOn && !this.mode?.hideNames;
+    this.scene.setLabels(on, (p) => this.partName(p.id));
   }
 
   // ---------- text helpers ----------
@@ -183,7 +207,7 @@ export class LabApp {
     const lb = this.$<HTMLInputElement>('[data-labels]');
     lb.addEventListener('change', () => {
       this.labelsOn = lb.checked;
-      this.scene.setLabels(this.labelsOn, (p) => this.partName(p.id));
+      this.applyLabels();
     });
     this.$('[data-reset]').addEventListener('click', () => {
       ex.value = '0'; this.explode = 0;
@@ -201,7 +225,10 @@ export class LabApp {
     });
     const openParts = insp.querySelector<HTMLButtonElement>('[data-open-parts]')!;
     openParts.hidden = !MODE_ORDER.includes('parts');
-    openParts.addEventListener('click', () => this.setMode('parts'));
+    openParts.addEventListener('click', () => {
+      this.focusPart = this.inspected;
+      if (this.modeId === 'parts') this.reload(); else this.setMode('parts');
+    });
     addEventListener('keydown', (e) => { if (e.key === 'Escape') this.closeInspector(); });
   }
 
@@ -211,6 +238,15 @@ export class LabApp {
       a.setAttribute('aria-current', String(a.dataset.machine === this.machineId)));
     this.root.querySelectorAll<HTMLElement>('[data-mode]').forEach((a) =>
       a.setAttribute('aria-current', String(a.dataset.mode === this.modeId)));
+    // keep the active machine pill and mode tab visible in their horizontally scrolling strips
+    for (const sel of ['.lab-machines', '.lab-modes']) {
+      const strip = this.$(sel);
+      const cur = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+      if (!strip || !cur) continue;
+      const s = strip.getBoundingClientRect(), c = cur.getBoundingClientRect();
+      if (c.left < s.left) strip.scrollLeft -= s.left - c.left + 12;
+      else if (c.right > s.right) strip.scrollLeft += c.right - s.right + 12;
+    }
     const m = this.t.machines[this.machineId];
     this.$('[data-lab-title]').textContent = m.long;
     this.$('[data-lab-count]').textContent = this.t.partCount(this.machine.parts.length);
@@ -228,7 +264,7 @@ export class LabApp {
   // ---------- tooltip & inspector ----------
   private tooltip(pid: string | null, x: number, y: number) {
     const tip = this.$('[data-lab-tip]');
-    if (!pid) { tip.hidden = true; return; }
+    if (!pid || this.mode?.hideNames) { tip.hidden = true; return; }
     tip.hidden = false;
     tip.textContent = this.partName(pid);
     tip.style.transform = `translate(${x + 14}px, ${y + 14}px)`;

@@ -174,3 +174,65 @@ export function slider(label: string, min: number, max: number, step: number, va
     set(v: number) { input.value = String(v); out.textContent = fmt(v); },
   });
 }
+
+/** Pre-select a sub-tab before switching to a mode (e.g. a quiz answer's "try it" link). */
+export function setSubTab(key: string, id: string) { remembered.set(key, id); }
+
+/** Locale number: 1.234,5 in Indonesian, 1,234.5 in English. */
+export function nf(lang: Lang, v: number, digits = 0) {
+  if (!Number.isFinite(v)) return '∞';
+  return v.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Bar meter for "load vs capacity": set(fraction, text). ≥ warn → amber, ≥ bad → red. */
+export function meter(label: string, warn = 0.6, bad = 1) {
+  const fill = el('i');
+  const out = el('output', { class: 'mono' });
+  const wrap = el('div', { class: 'lab-meter' }, el('span', { text: label }), out, el('div', { class: 'lab-meter-bar' }, fill));
+  return Object.assign(wrap, {
+    set(frac: number, text: string) {
+      const f = Math.max(0, frac);
+      fill.style.width = `${Math.min(1, f) * 100}%`;
+      wrap.dataset.level = f >= bad ? 'bad' : f >= warn ? 'warn' : 'ok';
+      out.textContent = text;
+    },
+  });
+}
+
+/** Big-number tiles: stats([['torque', 'Torsi']]) → { el, set(key, value, unit) }. */
+export function stats(items: [string, string][]) {
+  const box = el('div', { class: 'lab-stats' });
+  const vals = new Map<string, [HTMLElement, HTMLElement, string]>();
+  for (const [k, label] of items) {
+    const b = el('b', { class: 'mono' }), s = el('span', { text: label });
+    vals.set(k, [b, s, label]);
+    box.append(el('div', { class: 'lab-stat' }, b, s));
+  }
+  return {
+    el: box,
+    /** note = a second unit or remark shown under the value, e.g. "0,040 N·m" */
+    set(k: string, v: string, unit = '', note = '') {
+      const e = vals.get(k);
+      if (!e) return;
+      const [b, s, label] = e;
+      b.textContent = v;
+      if (unit) b.append(el('small', { text: ` ${unit}` }));
+      s.textContent = label;
+      if (note) s.prepend(el('em', { class: 'mono', text: note }));
+    },
+  };
+}
+
+/** Labelled segmented choice; returns the field with set(value). */
+export function seg<T extends string | number>(label: string, options: [T, string][], cur: T, onPick: (v: T) => void) {
+  const group = el('div', { class: 'lab-seg', role: 'group', 'aria-label': label });
+  const btns = options.map(([v, text]) => {
+    const b = el('button', { type: 'button', text });
+    b.addEventListener('click', () => { set(v); onPick(v); });
+    group.append(b);
+    return [v, b] as const;
+  });
+  function set(v: T) { btns.forEach(([bv, b]) => b.setAttribute('aria-pressed', String(bv === v))); }
+  set(cur);
+  return Object.assign(el('div', { class: 'lab-field' }, el('span', { class: 'lab-field-label', text: label }), group), { set });
+}

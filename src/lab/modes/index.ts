@@ -16,4 +16,9 @@ export const MODES: Partial<Record<ModeId, () => Promise<ModeFactory>>> = {
   code: () => import('./code').then((m) => m.codeMode),
   sensors: () => import('./sensors').then((m) => m.sensorsMode),
   schematics: () => import('./schematics').then((m) => m.schematicsMode),
+  calculators: () => import('./calculators').then((m) => m.calculatorsMode),
+  parts: () => import('./parts').then((m) => m.partsMode),
+  find: () => import('./find').then((m) => m.findMode),
+  quiz: () => import('./quiz').then((m) => m.quizMode),
+  compare: () => import('./compare').then((m) => m.compareMode),
 };

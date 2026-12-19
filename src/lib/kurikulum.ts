@@ -140,6 +140,51 @@ export const studiKasus: StudiKasus[] = [
       en: 'A robot checks 24 rack slots in a coffee warehouse every night, avoids the cold room, and docks to recharge.',
     },
   },
+  {
+    no: '2', id: '02-survei-kebun', robot: 'kwad',
+    lanjutan: { id: 'Modul 7, 8, 11', en: 'Modules 7, 8, 11' },
+    title: { id: 'Survei Kebun', en: 'Plantation Survey' },
+    blurb: {
+      id: 'Drone memotret 60 pohon kopi dari udara, menemukan pohon berkarat daun, dan memberi koordinatnya, meski angin pagi bertiup.',
+      en: 'A drone photographs 60 coffee trees from the air, finds the ones with leaf rust and reports their coordinates, despite the morning wind.',
+    },
+  },
+  {
+    no: '3', id: '03-lini-pengemasan', robot: 'lengan',
+    lanjutan: { id: 'Modul 3, 5, 8', en: 'Modules 3, 5, 8' },
+    title: { id: 'Lini Pengemasan', en: 'Packing Line' },
+    blurb: {
+      id: 'Lengan industri dengan cangkir hisap memilah kantong kopi dari sabuk ke peti per jenis, membaca label dengan kamera, dan berhenti saat tirai cahaya terputus.',
+      en: 'An industrial arm with a suction cup sorts coffee bags from a conveyor into crates by type, reads labels with a camera, and stops when the light curtain is broken.',
+    },
+  },
+  {
+    no: '4', id: '04-ambil-antar', robot: 'rtl_robot + lengan',
+    lanjutan: { id: 'Studi Kasus 1, Modul 8, 10', en: 'Case Study 1, Modules 8, 10' },
+    title: { id: 'Ambil & Antar', en: 'Pick & Deliver' },
+    blurb: {
+      id: 'Rover berlengan mencari kotak sampel di rak gudang, mengambilnya dengan kamera dan lengan, lalu mengantarnya pelan-pelan ke lab QC.',
+      en: 'A rover with an arm finds sample boxes on warehouse racks, picks them up using its camera and arm, and carries them gently to the QC lab.',
+    },
+  },
+  {
+    no: '5', id: '05-inspeksi-sangrai', robot: 'anjing',
+    lanjutan: { id: 'Modul 6–8', en: 'Modules 6–8' },
+    title: { id: 'Inspeksi Ruang Sangrai', en: 'Roastery Inspection' },
+    blurb: {
+      id: 'Anjing robot berkaki empat naik tangga, menghindari zona panas tungku, membaca lima alat ukur analog dengan kamera, dan membunyikan alarm.',
+      en: 'A four-legged robot dog climbs stairs, avoids the hot zone in front of the roaster, reads five analog gauges with its camera, and raises alarms.',
+    },
+  },
+  {
+    no: '6', id: '06-satu-armada', robot: 'armada',
+    lanjutan: { id: 'Studi Kasus 1–5', en: 'Case Studies 1–5' },
+    title: { id: 'Satu Armada', en: 'One Fleet' },
+    blurb: {
+      id: 'Satu manajer armada untuk kelima robot: tenggat, satu stasiun isi daya, cadangan baterai, angin kencang, dan robot yang tiba-tiba mogok.',
+      en: 'One fleet manager for all five robots: deadlines, a single charging station, battery reserves, strong wind, and a robot that suddenly breaks down.',
+    },
+  },
 ];
 
 export function kasusUrl(lang: Lang, k: StudiKasus) {

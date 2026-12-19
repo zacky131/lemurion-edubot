@@ -2,7 +2,7 @@
  * Where lesson Markdown comes from.
  *
  *   ../robotika-tanpa-lab          public repo  → Modul 0–2, open to everyone
- *   ../robotika-tanpa-lab-kursus   private repo → Modul 3–11 + final project, locked
+ *   ../robotika-tanpa-lab-kursus   private repo → Modul 3–11, final project, case studies; locked
  *
  * Files are read directly from disk (not via Astro content collections), so locked text
  * never enters Astro's data store or the static build. Only the preview of a locked page
@@ -19,7 +19,7 @@ export const DIR_PUBLIK = process.env.RTL_PUBLIK ?? path.join(INDUK, 'robotika-t
 export const DIR_KURSUS = process.env.RTL_KURSUS ?? path.join(INDUK, 'robotika-tanpa-lab-kursus');
 
 export type Repo = 'publik' | 'kursus';
-export type Jenis = 'modul' | 'latihan' | 'proyek';
+export type Jenis = 'modul' | 'latihan' | 'proyek' | 'kasus';
 
 export interface Sumber {
   jenis: Jenis;
@@ -59,6 +59,11 @@ export function sumberProyek(id: (typeof PROYEK)[number]): Sumber {
   };
 }
 
+/** Case study brief: studi-kasus/<id>/README.md (always locked). */
+export function sumberKasus(id: string): Sumber {
+  return { jenis: 'kasus', id, repo: 'kursus', rel: `studi-kasus/${id}/README.md`, terkunci: true };
+}
+
 /** Firestore document id for a locked page */
 export const idKonten = (s: Sumber) => `${s.jenis}__${s.id}`;
 
@@ -73,7 +78,21 @@ export interface BerkasSolusi { path: string; bahasa: string; isi: string }
 
 /** Readable solution files of a locked exercise (skips tests, resources, generated files). */
 export function solusiLatihan(id: string): BerkasSolusi[] {
-  const akar = path.join(DIR_KURSUS, 'latihan', id, 'solusi');
+  return berkasSolusi(path.join(DIR_KURSUS, 'latihan', id, 'solusi'));
+}
+
+/** Case-study debrief (solusi/PEMBAHASAN.md), or '' if there is none. */
+export function pembahasanKasus(id: string): string {
+  const p = path.join(DIR_KURSUS, 'studi-kasus', id, 'solusi', 'PEMBAHASAN.md');
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf-8') : '';
+}
+
+/** Solution code of a case study (the debrief is rendered as prose, not as a file). */
+export function solusiKasus(id: string): BerkasSolusi[] {
+  return berkasSolusi(path.join(DIR_KURSUS, 'studi-kasus', id, 'solusi'), ['PEMBAHASAN.md']);
+}
+
+function berkasSolusi(akar: string, lewati: string[] = []): BerkasSolusi[] {
   if (!fs.existsSync(akar)) return [];
   const hasil: BerkasSolusi[] = [];
   const jalan = (dir: string) => {
@@ -85,6 +104,7 @@ export function solusiLatihan(id: string): BerkasSolusi[] {
       } else {
         const ext = path.extname(e.name);
         if (!EKS_SOLUSI.has(ext) || e.name === '__init__.py' || e.name === 'setup.py') continue;
+        if (dir === akar && lewati.includes(e.name)) continue;
         const isi = fs.readFileSync(p, 'utf-8');
         if (!isi.trim()) continue;
         hasil.push({ path: path.relative(akar, p).split(path.sep).join('/'), bahasa: BAHASA[ext] ?? 'text', isi });

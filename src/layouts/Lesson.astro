@@ -2,7 +2,7 @@
 import Base from './Base.astro';
 import KunciLoader from '../components/KunciLoader.astro';
 import { useT, type Lang } from '../i18n/ui';
-import { modules, moduleUrl, latihanUrl, REPO_BLOB, pad, type Module } from '../lib/kurikulum';
+import { modules, moduleUrl, latihanUrl, studiKasus, kasusUrl, REPO_BLOB, pad, type Module, type StudiKasus } from '../lib/kurikulum';
 import type { Rendered } from '../lib/markdown';
 
 interface Link { href: string; label: string }
@@ -13,7 +13,8 @@ interface Props {
   contentLang: Lang;
   eyebrow: string;
   bignum: string;
-  current: { module: Module; latihan?: boolean; template?: boolean };
+  /** where the page sits in the course map: a module (or its exercise/template) or a case study */
+  current: { module?: Module; latihan?: boolean; template?: boolean; kasus?: StudiKasus };
   /** GitHub path of the source file (only for open lessons) */
   source?: string;
   /** Firestore id of the full text: the page then only contains a preview */
@@ -31,7 +32,8 @@ const h2s = outline.filter((h) => h.depth === 2);
 const akunHref = (mode?: string) =>
   `/${lang}/akun/?${mode ? `mode=${mode}&` : ''}lanjut=${encodeURIComponent(Astro.url.pathname)}`;
 // The eyebrow already says "Modul 02", so drop "Modul 2 — " from the big title.
-const shortTitle = doc.title.replace(/^(?:Modul|Latihan|Module|Exercise)\s+\S+\s+—\s+/, '');
+const shortTitle = doc.title.replace(/^(?:Modul|Latihan|Module|Exercise|Studi Kasus|Case Study)\s+\S+\s+—\s+/, '');
+const judulKasus = lang === 'id' ? 'Studi kasus' : 'Case studies';
 ---
 <Base lang={lang} title={doc.title} progress>
   <div class="lesson-grid">
@@ -61,6 +63,16 @@ const shortTitle = doc.title.replace(/^(?:Modul|Latihan|Module|Exercise)\s+\S+\s
             );
           })}
         </ol>
+        <h2 class="coursemap-sub">{judulKasus}</h2>
+        <ol>
+          {studiKasus.map((k) => (
+            <li data-progress-id={`kasus-${k.id}`}>
+              <a href={kasusUrl(lang, k)} aria-current={current.kasus === k ? 'page' : undefined}>
+                <span class="n">K{k.no}</span><span>{k.title[lang]}<span class="key" title={t('kunci.badge')}> 🔑</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </nav>
     </aside>
 
@@ -72,6 +84,10 @@ const shortTitle = doc.title.replace(/^(?:Modul|Latihan|Module|Exercise)\s+\S+\s
             {modules.map((m) => (
               <li data-progress-id={m.slug}><a href={moduleUrl(lang, m)} aria-current={current.module === m && !current.latihan ? 'page' : undefined}>
                 <span class="n">{pad(m.no)}</span><span>{m.title[lang]}</span></a></li>
+            ))}
+            {studiKasus.map((k) => (
+              <li data-progress-id={`kasus-${k.id}`}><a href={kasusUrl(lang, k)} aria-current={current.kasus === k ? 'page' : undefined}>
+                <span class="n">K{k.no}</span><span>{k.title[lang]}</span></a></li>
             ))}
           </ol></div>
         </details>

@@ -26,3 +26,8 @@ Cloudflare for multiple custom domains per project and a future mobile app), Aut
   localStorage `rtl-statistik`; ads always denied). Events go through `src/scripts/lacak.ts`: never send
   email, name, city or uid, only categories. If events or data change, update the privacy page `#statistik`.
 - Locked HTML uses `/__LANG__/` in links; `kunci.ts` swaps in the reader's language.
+- Case studies (`/[lang]/studi-kasus/<id>/`, list in `kurikulum.ts` `studiKasus`) are locked too:
+  Firestore `konten/kasus__<id>` = private `studi-kasus/<id>/README.md` + `solusi/PEMBAHASAN.md`
+  (as an H2 "Pembahasan", headings demoted) + solution code. The public page shows the intro + client
+  brief only. Starter code is published by the kursus repo's `terbitkan_kode.py` to
+  `course/studi-kasus/<id>/mulai`. Add a case = entry in `studiKasus` + `npm run deploy`.

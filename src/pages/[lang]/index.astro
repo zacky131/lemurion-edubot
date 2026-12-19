@@ -4,7 +4,7 @@ import RobotBlueprint from '../../components/RobotBlueprint.astro';
 import Contact from '../../components/Contact.astro';
 import { donasiAktif } from '../../lib/donasi';
 import { langs, useT, type Lang } from '../../i18n/ui';
-import { modules, moduleUrl, SYLLABUS_PDF } from '../../lib/kurikulum';
+import { modules, moduleUrl, studiKasus, kasusUrl, SYLLABUS_PDF } from '../../lib/kurikulum';
 
 export function getStaticPaths() {
   return langs.map((lang) => ({ params: { lang } }));
@@ -109,6 +109,28 @@ const stats = lang === 'id'
           </ol>
         </div>
       ))}
+      <div class="stage">
+        <div class="stage-label">
+          <span class="eyebrow">{lang === 'id' ? 'Lanjutan' : 'Next'}</span>
+          <b>{lang === 'id' ? 'Studi kasus dunia nyata' : 'Real-world case studies'}</b>
+        </div>
+        <ol>
+          {studiKasus.map((k) => (
+            <li class="mod is-free is-key" data-progress-id={`kasus-${k.id}`}>
+              <span class="badge">K{k.no}</span>
+              <div>
+                <h3><a class="cover" href={kasusUrl(lang, k)}><span class="sr-only">{k.title[lang]}</span></a>{k.title[lang]}</h3>
+                <p>{k.blurb[lang]}</p>
+              </div>
+              <span class="chip chip-key">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                {t('path.locked')}
+              </span>
+              <span class="chip chip-done">✓ {t('path.done')}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 

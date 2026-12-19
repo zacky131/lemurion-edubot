@@ -115,3 +115,33 @@ export function moduleForLatihan(id: string) {
 
 /** "0" -> "00", "★" stays "★" */
 export const pad = (no: string) => (/^\d$/.test(no) ? `0${no}` : no);
+
+// ---------- case studies: real-world projects after the course (all locked) ----------
+export interface StudiKasus {
+  /** Display number "1".."6" */
+  no: string;
+  /** Folder in the private repo: studi-kasus/<id>/ (also the URL slug) */
+  id: string;
+  /** Lab robot used */
+  robot: string;
+  /** Modules it builds on */
+  lanjutan: Record<Lang, string>;
+  title: Record<Lang, string>;
+  blurb: Record<Lang, string>;
+}
+
+export const studiKasus: StudiKasus[] = [
+  {
+    no: '1', id: '01-patroli-stok-malam', robot: 'rtl_robot',
+    lanjutan: { id: 'Modul 7–10', en: 'Modules 7–10' },
+    title: { id: 'Patroli Stok Malam', en: 'Night Stock Patrol' },
+    blurb: {
+      id: 'Robot memeriksa 24 slot rak gudang kopi setiap malam, menghindari ruang pendingin, dan pulang mengisi daya.',
+      en: 'A robot checks 24 rack slots in a coffee warehouse every night, avoids the cold room, and docks to recharge.',
+    },
+  },
+];
+
+export function kasusUrl(lang: Lang, k: StudiKasus) {
+  return `/${lang}/studi-kasus/${k.id}/`;
+}

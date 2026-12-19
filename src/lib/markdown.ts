@@ -114,7 +114,11 @@ function rewriteHref(href: string, ctx: Ctx): { href: string; external: boolean 
     if (k || resolved === 'proyek-akhir') return { href: `/${ctx.lang}/proyek-akhir/${anchor}`, external: false };
     k = resolved.match(/^proyek-akhir\/([^/]+)\.md$/);
     if (k) return { href: `/${ctx.lang}/proyek-akhir/${k[1]}/${anchor}`, external: false };
-    k = resolved.match(/^(kode|latihan)\/(.+)$/);
+    k = resolved.match(/^studi-kasus\/([^/]+)\/solusi(\/.*)?$/);
+    if (k) return { href: '#contoh-solusi', external: false };
+    k = resolved.match(/^studi-kasus\/([^/]+)(?:\/README\.md)?\/?$/);
+    if (k) return { href: `/${ctx.lang}/studi-kasus/${k[1]}/${anchor}`, external: false };
+    k = resolved.match(/^(kode|latihan|studi-kasus)\/(.+)$/);
     if (k) {
       const base = isDir ? `${REPO}/tree/main` : REPO_BLOB;
       return { href: `${base}/course/${k[1]}/${k[2].replace(/\/$/, '')}${anchor}`, external: true };

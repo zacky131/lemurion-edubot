@@ -53,6 +53,7 @@ const user = await auth.createUser({ email, password: sandi, emailVerified: fals
 try {
   const konten = 'konten/modul__09-slam';
   cek('tanpa login: konten ditolak', (await get(konten)).status === 403);
+  cek('tanpa login: studi kasus ditolak', (await get('konten/kasus__01-patroli-stok-malam')).status === 403);
 
   let token = await masuk();
   cek('login, email belum diverifikasi: konten ditolak', (await get(konten, token)).status === 403);
@@ -70,6 +71,11 @@ try {
   const j = await r.json() as { fields?: { html?: { stringValue: string } } };
   cek('profil lengkap: konten terbuka', r.status === 200 && (j.fields?.html?.stringValue.length ?? 0) > 1000,
     `${r.status}, ${j.fields?.html?.stringValue.length ?? 0} karakter`);
+
+  const rk = await get('konten/kasus__01-patroli-stok-malam', token);
+  const jk = await rk.json() as { fields?: { html?: { stringValue: string } } };
+  cek('profil lengkap: studi kasus terbuka (dengan pembahasan)',
+    rk.status === 200 && (jk.fields?.html?.stringValue ?? '').includes('id="pembahasan"'), String(rk.status));
 
   cek('pengguna tidak bisa mengubah konten', (await fetch(`${BASE}/${konten}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

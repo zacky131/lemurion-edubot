@@ -1,14 +1,14 @@
 /**
  * Upload the full text of locked pages (Modul 3–11, their exercises with solutions,
- * final project) to Firestore: konten/{jenis}__{id}. Firestore rules let only
+ * final project, case studies with debrief + solution) to Firestore: konten/{jenis}__{id}. Firestore rules let only
  * signed-in, verified users with a profile read it.
  *
  *   npm run unggah-konten            upload everything
  *   npm run unggah-konten -- --cek   only render and report sizes (no upload)
  */
 import { createHash } from 'node:crypto';
-import { lessonModules } from '../src/lib/kurikulum';
-import { sumberModul, sumberLatihan, sumberProyek, PROYEK, idKonten, type Sumber } from '../src/lib/sumber';
+import { lessonModules, studiKasus } from '../src/lib/kurikulum';
+import { sumberModul, sumberLatihan, sumberProyek, sumberKasus, PROYEK, idKonten, type Sumber } from '../src/lib/sumber';
 import { renderKonten } from '../src/lib/halaman';
 
 const BATAS = 900_000; // Firestore documents max out at 1 MiB; keep a margin
@@ -19,6 +19,7 @@ const sumber: Sumber[] = [
     ...(m.latihan ? [sumberLatihan(m.latihan, true)] : []),
   ]),
   ...PROYEK.map((id) => sumberProyek(id)),
+  ...studiKasus.map((k) => sumberKasus(k.id)),
 ];
 
 const cekSaja = process.argv.includes('--cek');

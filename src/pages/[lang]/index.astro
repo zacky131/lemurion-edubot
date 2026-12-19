@@ -41,10 +41,10 @@ const stats = lang === 'id'
       </div>
       <div class="hero-sim" data-hero-sim>
         <RobotBlueprint lang={lang} />
-        <button type="button" class="btn hero-play" data-hero-play>
+        <a class="btn hero-play" data-hero-play href={`/${lang}/lab/?machine=rtl-rover&mode=explore`}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
           {lang === 'id' ? 'Kendarai robot 3D' : 'Drive the 3D robot'}
-        </button>
+        </a>
       </div>
     </div>
   </section>
@@ -151,24 +151,27 @@ const stats = lang === 'id'
 </Base>
 
 <script>
-  // Desktop: load the 3D robot right away. Phones / data-saver: wait for a tap.
+  // Desktop: drive the 3D robot right in the hero, with a link to the full 3D Lab.
+  // Phones / data-saver: the button is a plain link to the Lab (no 3D download on the home page).
   const box = document.querySelector<HTMLElement>('[data-hero-sim]');
-  const btn = document.querySelector<HTMLButtonElement>('[data-hero-play]');
+  const btn = document.querySelector<HTMLAnchorElement>('[data-hero-play]');
   async function jalankan() {
-    if (!box || box.dataset.jalan) return;
+    if (!box || !btn || box.dataset.jalan) return;
     box.dataset.jalan = '';
-    btn?.setAttribute('disabled', '');
     try {
       const { mount } = await import('../../widgets/robot3d');
       const sim = document.createElement('div');
-      box.replaceChildren(sim);
+      const lab = document.createElement('a');
+      lab.className = 'hero-lab-link';
+      lab.href = btn.href;
+      lab.textContent = document.documentElement.lang === 'en' ? 'Open the full 3D Lab →' : 'Buka Lab 3D lengkap →';
+      box.replaceChildren(sim, lab);
       mount(sim);
     } catch (e) {
       console.error(e);
-      btn?.remove();
+      delete box.dataset.jalan;
     }
   }
-  btn?.addEventListener('click', jalankan);
   const hemat = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!hemat && matchMedia('(min-width: 900px) and (pointer: fine)').matches) jalankan();
 </script>

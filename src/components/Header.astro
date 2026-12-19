@@ -16,6 +16,7 @@ const path = Astro.url.pathname;
 
     <nav class="nav" id="site-nav" aria-label={lang === 'id' ? 'Utama' : 'Main'}>
       <a href={`/${lang}/#peta-belajar`}>{t('nav.course')}</a>
+      <a href={`/${lang}/lab/`} aria-current={path.startsWith(`/${lang}/lab`) ? 'page' : undefined}>{t('nav.lab')}</a>
       <a href={`/${lang}/#program`}>{t('nav.programs')}</a>
       <a href={`/${lang}/#pengajar`}>{t('nav.about')}</a>
       <a class="btn" style="padding:.6em 1em;font-size:.92rem;margin-left:6px" href={`/${lang}/modul/00-persiapan-lab/`}>{t('nav.start')}</a>

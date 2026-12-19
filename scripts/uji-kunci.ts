@@ -3,7 +3,10 @@
  * Creates a throwaway user, walks through every state, and deletes it again.
  *   npm run uji-kunci
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { getAuth } from 'firebase-admin/auth';
+import { studiKasus } from '../src/lib/kurikulum';
 import { db } from './admin';
 
 const API_KEY = 'AIzaSyBfaE-hdaKIEGuUDm0rWuC1_re0oHD_cDM';
@@ -53,7 +56,6 @@ const user = await auth.createUser({ email, password: sandi, emailVerified: fals
 try {
   const konten = 'konten/modul__09-slam';
   cek('tanpa login: konten ditolak', (await get(konten)).status === 403);
-  cek('tanpa login: studi kasus ditolak', (await get('konten/kasus__01-patroli-stok-malam')).status === 403);
 
   let token = await masuk();
   cek('login, email belum diverifikasi: konten ditolak', (await get(konten, token)).status === 403);
@@ -72,10 +74,20 @@ try {
   cek('profil lengkap: konten terbuka', r.status === 200 && (j.fields?.html?.stringValue.length ?? 0) > 1000,
     `${r.status}, ${j.fields?.html?.stringValue.length ?? 0} karakter`);
 
-  const rk = await get('konten/kasus__01-patroli-stok-malam', token);
-  const jk = await rk.json() as { fields?: { html?: { stringValue: string } } };
-  cek('profil lengkap: studi kasus terbuka (dengan pembahasan)',
-    rk.status === 200 && (jk.fields?.html?.stringValue ?? '').includes('id="pembahasan"'), String(rk.status));
+  for (const k of studiKasus) {
+    cek(`tanpa login: ${k.id} ditolak`, (await get(`konten/kasus__${k.id}`)).status === 403);
+    const rk = await get(`konten/kasus__${k.id}`, token);
+    const jk = await rk.json() as { fields?: { html?: { stringValue: string } } };
+    const html = jk.fields?.html?.stringValue ?? '';
+    // every figure must point at a file the build copied, and the demo clip must be embedded
+    const gambar = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+    const hilang = gambar.filter((s) => !s.startsWith('/gambar/') || !fs.existsSync(path.join('dist', s)));
+    const video = [...html.matchAll(/src="(\/video\/[^"]+\.mp4)"/g)].map((m) => m[1]);
+    cek(`profil lengkap: ${k.id} terbuka (pembahasan, ${gambar.length} gambar, ${video.length} video)`,
+      rk.status === 200 && html.includes('id="pembahasan"') && gambar.length > 0 && hilang.length === 0
+        && video.length > 0 && video.every((v) => fs.existsSync(path.join('dist', v))),
+      hilang.length ? `hilang: ${hilang.join(', ')}` : String(rk.status));
+  }
 
   cek('pengguna tidak bisa mengubah konten', (await fetch(`${BASE}/${konten}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

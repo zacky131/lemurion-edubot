@@ -60,11 +60,12 @@ export const ui = {
     'home.programs.service': 'Layanan',
     'home.webinar': 'Webinar gratis diadakan sesekali. Ikuti LinkedIn untuk jadwalnya (WIB).',
     'home.about.title': 'Pengajar',
-    'home.about.bio':
-      "Peneliti PhD Robot dan AI (Kumoh National Institute of Technology, Korea), sebelumnya dosen Automotive & Robotics Engineering di Binus.",
-    'home.contact.title': 'Ingin membawa program ini ke kampus, sekolah, atau ekskulmu?',
+    'home.about.name': 'Peneliti PhD Robotika dan Physical AI',
+    'home.contact.title': 'Konsultasi Pengembangan Program Robotika',
     'home.contact.lead':
-      'Bootcamp tim robot, pendampingan sekolah, program ekskul, atau webinar — hubungi lewat LinkedIn.',
+      'Kami menerima permintaan konsultasi dan kerja sama dari perguruan tinggi, sekolah, dan lembaga ' +
+      'untuk perancangan program robotika, bootcamp tim robot, pendampingan sekolah, program ' +
+      'ekstrakurikuler, dan webinar. Silakan hubungi kami melalui LinkedIn.',
 
     'contact.button': 'Hubungi via LinkedIn',
 
@@ -180,11 +181,12 @@ export const ui = {
     'home.programs.service': 'Service',
     'home.webinar': 'Free webinars are held from time to time. Follow LinkedIn for the schedule (WIB).',
     'home.about.title': 'Instructor',
-    'home.about.bio':
-      'PhD researcher in Robotics and AI (Kumoh National Institute of Technology, Korea), previously a lecturer in Automotive & Robotics Engineering at Binus.',
-    'home.contact.title': 'Want to bring this program to your campus, school or club?',
+    'home.about.name': 'PhD Researcher in Robotics and Physical AI',
+    'home.contact.title': 'Robotics Program Development Consulting',
     'home.contact.lead':
-      'Robot-team bootcamps, school mentoring, club programs or webinars — get in touch on LinkedIn.',
+      'We welcome consulting and partnership requests from universities, schools and institutions ' +
+      'for robotics program design, robot-team bootcamps, school mentoring, extracurricular ' +
+      'programs and webinars. Please contact us via LinkedIn.',
 
     'contact.button': 'Connect on LinkedIn',
 

@@ -63,11 +63,11 @@ export const ui = {
     'home.about.name': 'Peneliti PhD Robotika dan Physical AI',
     'home.contact.title': 'Konsultasi Pengembangan Program Robotika',
     'home.contact.lead':
-      'Kami menerima permintaan konsultasi dan kerja sama dari perguruan tinggi, sekolah, dan lembaga ' +
+      'Konsultasi dan kerja sama dari perguruan tinggi, sekolah, dan lembaga ' +
       'untuk perancangan program robotika, bootcamp tim robot, pendampingan sekolah, program ' +
-      'ekstrakurikuler, dan webinar. Silakan hubungi kami melalui LinkedIn.',
+      'ekstrakurikuler, dan webinar. Silakan hubungi:',
 
-    'contact.button': 'Hubungi via LinkedIn',
+    'contact.button': 'Klik via LinkedIn',
 
     'path.stage.1': 'Fondasi',
     'path.stage.2': 'Membangun robot',

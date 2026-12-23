@@ -50,6 +50,12 @@ menuBtn?.addEventListener('click', () => {
   const open = nav?.classList.toggle('open') ?? false;
   menuBtn.setAttribute('aria-expanded', String(open));
 });
+// Links to a section of the same page don't reload it, so close the menu ourselves
+document.getElementById('site-nav')?.addEventListener('click', (e) => {
+  if (!(e.target as Element).closest('a')) return;
+  document.getElementById('site-nav')?.classList.remove('open');
+  menuBtn?.setAttribute('aria-expanded', 'false');
+});
 
 // ---------- account badge (no Firebase needed: cached name from the account page) ----------
 function paintAccount() {

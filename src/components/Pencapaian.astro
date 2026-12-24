@@ -1,0 +1,133 @@
+---
+// Achievements carousel + press coverage, at the bottom of the home page.
+// The instructor is shown by role only on this site: no personal names in text or photos.
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const id = lang === 'id';
+
+const juara = [
+  {
+    foto: 'gadlex-2026', w: 1200, h: 800, url: 'https://gadlex.kr/event/overview_en.php',
+    alt: { id: 'Tim juara berfoto di depan layar besar Drone-Bot Combat Competition, memegang piagam dan papan juara 1',
+      en: 'The winning team in front of the Drone-Bot Combat Competition screen, holding the certificate and first-place board' },
+    kapan: { id: '28–30 Oktober 2026 · Gumi, Korea Selatan', en: '28–30 October 2026 · Gumi, South Korea' },
+    judul: { id: 'Juara 1 Kompetisi Drone GADLEX 2026', en: '1st Place, GADLEX 2026 Drone Competition' },
+    isi: {
+      id: 'Kategori pengintaian drone, kelompok umum. Drone terbang otomatis penuh lewat jaringan 5G dan menemukan ketiga target tanpa campur tangan manusia.',
+      en: 'Drone surveillance and reconnaissance, civilian division. The drone flew fully automatically over 5G and found all three targets with no human intervention.',
+    },
+    tautan: { id: 'Tentang GADLEX', en: 'About GADLEX' },
+  },
+  {
+    foto: 'ksgc-2026', w: 817, h: 544, url: 'https://ksgc.global/students',
+    alt: { id: 'Penyerahan papan Grand Prize K-Startup Grand Challenge 2026 di atas panggung',
+      en: 'The K-Startup Grand Challenge 2026 Grand Prize board being presented on stage' },
+    kapan: { id: '9 Desember 2026 · COEX, Seoul, Korea Selatan', en: '9 December 2026 · COEX, Seoul, South Korea' },
+    judul: { id: 'Juara 1 K-Startup Grand Challenge (KSGC) 2026', en: '1st Place, K-Startup Grand Challenge (KSGC) 2026' },
+    isi: {
+      id: 'International Student Track. Tim Lemurion Robotics menang dengan LEMURION AUTO, perangkat yang mengubah forklift biasa menjadi robot logistik otonom.',
+      en: 'International Student Track. Team Lemurion Robotics won with LEMURION AUTO, a kit that turns ordinary forklifts into autonomous logistics robots.',
+    },
+    tautan: { id: 'Tentang KSGC', en: 'About KSGC' },
+  },
+];
+
+// Headlines are summarised from Korean.
+const berita = [
+  {
+    topik: 'GADLEX', tgl: '2026-11-03', media: 'Gyeongbuk Gumi Shinmun', url: 'https://www.guminews.net/news/articleView.html?idxno=17427',
+    judul: { id: 'Kumoh National Institute of Technology raih hadiah utama Drone-Bot Combat Competition 2026',
+      en: 'Kumoh National Institute of Technology wins the grand prize at the 2026 Drone-Bot Combat Competition' },
+  },
+  {
+    topik: 'GADLEX', tgl: '2026-11-05', media: 'Hankuk Daehak Shinmun (UNN)', url: 'https://news.unn.net/news/articleView.html?idxno=600007',
+    judul: { id: 'Drone-Bot Combat Competition usai digelar bersama GADLEX 2026 di Universitas Kyungwoon',
+      en: 'Drone-Bot Combat Competition wraps up at Kyungwoon University alongside GADLEX 2026' },
+  },
+  {
+    topik: 'KSGC', tgl: '2026-12-14', media: 'Daily Daegu Gyeongbuk News', url: 'https://www.dailydgnews.com/mobile/article.html?no=272357',
+    judul: { id: 'Mahasiswa Kumoh juara 1 International Student Track di K-Startup Grand Challenge 2026',
+      en: 'Kumoh students take 1st place in the International Student Track of K-Startup Grand Challenge 2026' },
+  },
+  {
+    topik: 'KSGC', tgl: '2026-12-14', media: 'Veritas Alpha', url: 'https://www.veritas-a.com/news/articleView.html?idxno=643032',
+    judul: { id: 'Juara 1 K-Startup Grand Challenge 2026: mengubah forklift menjadi robot otonom',
+      en: '1st place at K-Startup Grand Challenge 2026: turning forklifts into autonomous robots' },
+  },
+];
+const tanggal = (s: string) =>
+  new Date(`${s}T00:00:00Z`).toLocaleDateString(id ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<section class="block wrap" id="pencapaian" aria-labelledby="pencapaian-h">
+  <div class="juara-head">
+    <div class="block-head">
+      <p class="eyebrow">{id ? 'Pencapaian' : 'Achievements'}</p>
+      <h2 id="pencapaian-h">{id ? 'Dua kali Juara 1 di Korea Selatan' : 'Two first places in South Korea'}</h2>
+      <p>{id ? 'Hasil kompetisi yang diikuti pengajar bersama timnya pada 2026.' : 'Competitions the instructor entered with their teams in 2026.'}</p>
+    </div>
+    <div class="juara-nav" data-juara-nav hidden>
+      <button class="icon-btn" type="button" data-geser="-1" aria-label={id ? 'Pencapaian sebelumnya' : 'Previous achievement'}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <span class="mono" aria-live="polite"><span data-juara-no>1</span>/{juara.length}</span>
+      <button class="icon-btn" type="button" data-geser="1" aria-label={id ? 'Pencapaian berikutnya' : 'Next achievement'}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="juara" data-juara tabindex="0" role="region" aria-roledescription="carousel" aria-label={id ? 'Foto pencapaian' : 'Achievement photos'}>
+    {juara.map((j) => (
+      <article>
+        <img src={`/pencapaian/${j.foto}.webp`} width={j.w} height={j.h} alt={j.alt[lang]} loading="lazy" decoding="async" />
+        <div>
+          <p class="eyebrow">{j.kapan[lang]}</p>
+          <h3>{j.judul[lang]}</h3>
+          <p>{j.isi[lang]}</p>
+          <a href={j.url} target="_blank" rel="noopener">{j.tautan[lang]} ↗</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="block wrap" id="berita" aria-labelledby="berita-h">
+  <div class="berita">
+    <div class="berita-head">
+      <p class="eyebrow">Newsletter</p>
+      <h2 id="berita-h">{id ? 'Liputan media' : 'In the news'}</h2>
+      <p>{id ? 'Berita dari media Korea Selatan, dalam bahasa Korea.' : 'Coverage from South Korean media, in Korean.'}</p>
+    </div>
+    <ul>
+      {berita.map((b) => (
+        <li>
+          <p class="berita-meta"><b>{b.topik}</b> <span>{b.media} · <time datetime={b.tgl}>{tanggal(b.tgl)}</time></span></p>
+          <a href={b.url} target="_blank" rel="noopener">{b.judul[lang]} <span aria-hidden="true">↗</span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Swipe/scroll works without JS; this adds the arrow buttons and the counter.
+  const rel = document.querySelector<HTMLElement>('[data-juara]');
+  const nav = document.querySelector<HTMLElement>('[data-juara-nav]');
+  if (rel && nav) {
+    const n = rel.children.length;
+    const no = nav.querySelector<HTMLElement>('[data-juara-no]')!;
+    const kini = () => Math.round(rel.scrollLeft / rel.clientWidth);
+    const halus = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nav.hidden = false;
+    nav.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-geser]');
+      if (!b) return;
+      const ke = (kini() + Number(b.dataset.geser) + n) % n;
+      rel.scrollTo({ left: ke * rel.clientWidth, behavior: halus ? 'smooth' : 'auto' });
+    });
+    rel.addEventListener('scroll', () => {
+      const t = String(kini() + 1);
+      if (no.textContent !== t) no.textContent = t;
+    }, { passive: true });
+  }
+</script>

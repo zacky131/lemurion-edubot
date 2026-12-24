@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import RobotBlueprint from '../../components/RobotBlueprint.astro';
 import Contact from '../../components/Contact.astro';
+import Pencapaian from '../../components/Pencapaian.astro';
 import { donasiAktif } from '../../lib/donasi';
 import { langs, useT, type Lang } from '../../i18n/ui';
 import { modules, moduleUrl, studiKasus, kasusUrl, SYLLABUS_PDF } from '../../lib/kurikulum';
@@ -169,6 +170,8 @@ const stats = lang === 'id'
       </div>
     </div>
   </section>
+
+  <Pencapaian lang={lang} />
 </Base>
 
 <script>

@@ -349,6 +349,55 @@ code, kbd, pre { font-variant-ligatures: none; }
 .about p { color: var(--ink-2); }
 @media (max-width: 860px) { .about { grid-template-columns: 1fr; } .about > div + div { border-left: 0; border-top: 1px dashed var(--line-strong); } }
 
+/* achievements carousel + press list */
+.juara-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 24px; }
+.juara-head .block-head { margin-bottom: 0; }
+.juara-nav { display: flex; align-items: center; gap: 10px; flex: none; color: var(--ink-3); font-size: 0.85rem; }
+.juara-nav[hidden] { display: none; }
+.juara {
+  display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.juara::-webkit-scrollbar { display: none; }
+.juara article {
+  flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  display: grid; grid-template-columns: 1.5fr 1fr; align-items: center;
+}
+.juara img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.juara article > div { padding: 32px; }
+.juara h3 { margin: 10px 0; font-size: 1.5rem; }
+.juara p { margin: 0 0 14px; color: var(--ink-2); }
+.juara .eyebrow { margin: 0; color: var(--accent); letter-spacing: 0.06em; }
+.juara article a, .berita li a { font-weight: 700; }
+
+#berita { padding-top: 32px; }
+.berita {
+  display: grid; grid-template-columns: 1fr 2fr; border: 1.5px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--card); overflow: hidden;
+}
+.berita-head { padding: 32px; background: var(--accent-soft); }
+.berita-head .eyebrow { margin: 0; color: var(--ink-2); }
+.berita-head h2 { margin: 6px 0 10px; font-size: 1.5rem; }
+.berita-head p { margin: 0; color: var(--ink-2); }
+.berita ul { list-style: none; margin: 0; padding: 8px 32px; }
+.berita li { padding: 18px 0; }
+.berita li + li { border-top: 1px dashed var(--line); }
+.berita li a { color: var(--ink); line-height: 1.45; }
+.berita li a:hover { color: var(--brand); }
+.berita-meta { margin: 0 0 4px; font: 500 0.78rem/1.5 var(--font-mono); color: var(--ink-3); }
+.berita-meta time { white-space: nowrap; }
+.berita-meta b { color: var(--accent); margin-right: 6px; }
+@media (max-width: 860px) {
+  .juara article { grid-template-columns: 1fr; align-items: start; }
+  .juara img { height: auto; }
+  .juara article > div { padding: 22px; }
+  .juara h3 { font-size: 1.25rem; }
+  .berita { grid-template-columns: 1fr; }
+  .berita-head { padding: 24px 22px; }
+  .berita ul { padding: 4px 22px; }
+}
+@media (max-width: 560px) { .juara-head { flex-direction: column; align-items: stretch; gap: 14px; } .juara-nav { justify-content: space-between; } }
+
 
 /* ==========================================================================
    Lesson layout

@@ -31,3 +31,5 @@ Cloudflare for multiple custom domains per project and a future mobile app), Aut
   (as an H2 "Pembahasan", headings demoted) + solution code. The public page shows the intro + client
   brief only. Starter code is published by the kursus repo's `terbitkan_kode.py` to
   `course/studi-kasus/<id>/mulai`. Add a case = entry in `studiKasus` + `npm run deploy`.
+- Achievements carousel + press links: `src/components/Pencapaian.astro` (bottom of the home page). Its photos live
+  in `public/pencapaian/`, not `public/gambar/` (wiped by every build). Crop out personal names in photos.

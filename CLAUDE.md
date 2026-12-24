@@ -18,7 +18,9 @@ Cloudflare for multiple custom domains per project and a future mobile app), Aut
   `izinWali == true` required). Deploy with `npm run aturan`.
 - Profile = name, role, city, marketing consent (separate, unticked), age/guardian statement (required,
   UU PDP: under-18 needs guardian consent). Do not add fields without the author's approval.
-- Never put an email address on the site; contact is LinkedIn only. Site brand is "Lemurion Edubot".
+- Contact = LinkedIn + the business Gmail in `src/lib/kontak.ts` (author decision 2026-12-24). It is joined at
+  runtime so it never appears in the built HTML; no other email address on the site. The contact form only opens
+  a `mailto:` draft, it stores and sends nothing. Site brand is "Lemurion Edubot".
 - Service-account keys live outside the repo (`~/.lemurion/`); user CSV exports are git-ignored.
 - Firebase is only loaded on `/akun/` and locked pages (keep open pages light).
 - Google Analytics: Google tag (gtag.js) for GA4 stream `G-RW7R1X1WRF` at the top of

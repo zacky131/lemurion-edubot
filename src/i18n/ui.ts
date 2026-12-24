@@ -69,6 +69,16 @@ export const ui = {
       'ekstrakurikuler, dan webinar. Silakan hubungi:',
 
     'contact.button': 'Klik via LinkedIn',
+    'contact.email': 'atau lewat email:',
+    'contact.name': 'Nama',
+    'contact.org': 'Instansi',
+    'contact.need': 'Keperluan',
+    'contact.message': 'Pesan (opsional)',
+    'contact.send': 'Buka draf email',
+    'contact.privacy': 'Formulir ini tidak menyimpan atau mengirim data. Isinya disiapkan sebagai email yang Anda kirim sendiri.',
+    'contact.subject': 'Konsultasi program robotika',
+    'contact.ready': 'Belum terkirim. Aplikasi email Anda akan terbuka dengan pesan ini, lalu tekan Kirim di sana. Jika tidak terbuka, salin teks di bawah dan kirim ke {email}.',
+    'contact.preview': 'Pesan Anda',
 
     'path.stage.1': 'Fondasi',
     'path.stage.2': 'Membangun robot',
@@ -188,9 +198,19 @@ export const ui = {
     'home.contact.lead':
       'We welcome consulting and partnership requests from universities, schools and institutions ' +
       'for robotics program design, robot-team bootcamps, school mentoring, extracurricular ' +
-      'programs and webinars. Please contact us via LinkedIn.',
+      'programs and webinars. Please contact us:',
 
     'contact.button': 'Connect on LinkedIn',
+    'contact.email': 'or by email:',
+    'contact.name': 'Name',
+    'contact.org': 'Institution',
+    'contact.need': 'What you need',
+    'contact.message': 'Message (optional)',
+    'contact.send': 'Open email draft',
+    'contact.privacy': 'This form does not store or send anything. It prepares an email that you send yourself.',
+    'contact.subject': 'Robotics program consulting',
+    'contact.ready': 'Not sent yet. Your email app should open with this message; press Send there. If it did not open, copy the text below and send it to {email}.',
+    'contact.preview': 'Your message',
 
     'path.stage.1': 'Foundations',
     'path.stage.2': 'Building the robot',

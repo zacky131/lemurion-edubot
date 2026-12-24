@@ -1,0 +1,54 @@
+---
+// Consultation form. Nothing is sent or stored: it opens a ready-made draft in the visitor's own email app.
+import { useT, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const keperluan = lang === 'id'
+  ? ['Perancangan program robotika', 'Bootcamp tim robot', 'Pendampingan sekolah', 'Program ekstrakurikuler', 'Webinar', 'Lainnya']
+  : ['Robotics program design', 'Robot-team bootcamp', 'School mentoring', 'Extracurricular program', 'Webinar', 'Other'];
+---
+<form class="form-kontak" data-form-kontak data-subjek={t('contact.subject')} data-siap={t('contact.ready')} hidden>
+  <label><span data-l>{t('contact.name')}</span><input name="nama" type="text" autocomplete="name" maxlength="100" required /></label>
+  <label><span data-l>{t('contact.org')}</span><input name="instansi" type="text" autocomplete="organization" maxlength="120" required /></label>
+  <label><span data-l>{t('contact.need')}</span><select name="keperluan">{keperluan.map((k) => <option>{k}</option>)}</select></label>
+  <label><span data-l>{t('contact.message')}</span><textarea name="pesan" rows="4" maxlength="1200"></textarea></label>
+  <button class="btn" type="submit">{t('contact.send')}</button>
+  <p class="form-kontak-info">{t('contact.privacy')}</p>
+  <div data-hasil hidden>
+    <p role="status" data-status></p>
+    <textarea data-salinan rows="8" readonly aria-label={t('contact.preview')}></textarea>
+  </div>
+</form>
+
+<script>
+  import { surel } from '../lib/kontak';
+  const alamat = surel();
+  document.querySelectorAll<HTMLAnchorElement>('[data-surel]').forEach((a) => {
+    a.href = `mailto:${alamat}`;
+    a.textContent = alamat;
+    a.closest<HTMLElement>('[data-surel-baris]')!.hidden = false;
+  });
+  const form = document.querySelector<HTMLFormElement>('[data-form-kontak]');
+  if (form) {
+    form.hidden = false;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const baris: string[] = [];
+      form.querySelectorAll('label').forEach((l) => {
+        const isi = l.querySelector<HTMLInputElement>('input, select, textarea')!;
+        const nilai = isi.value.trim();
+        if (nilai) baris.push(`${l.querySelector('[data-l]')!.textContent!.replace(/ \(.*\)$/, '')}:${isi.name === 'pesan' ? '\n' : ' '}${nilai}`);
+      });
+      const instansi = (form.elements.namedItem('instansi') as HTMLInputElement).value.trim();
+      const teks = baris.join('\n');
+      form.querySelector<HTMLTextAreaElement>('[data-salinan]')!.value = teks;
+      const hasil = form.querySelector<HTMLElement>('[data-hasil]')!;
+      hasil.hidden = false;
+      form.querySelector('[data-status]')!.textContent = form.dataset.siap!.replace('{email}', alamat);
+      hasil.scrollIntoView({ block: 'nearest' });
+      location.href = `mailto:${alamat}?subject=${encodeURIComponent(`${form.dataset.subjek} - ${instansi}`)}`
+        + `&body=${encodeURIComponent(teks.replace(/\r?\n/g, '\r\n'))}`;
+    });
+  }
+</script>

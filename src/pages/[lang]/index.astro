@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import RobotBlueprint from '../../components/RobotBlueprint.astro';
 import Contact from '../../components/Contact.astro';
+import FormKontak from '../../components/FormKontak.astro';
 import Pencapaian from '../../components/Pencapaian.astro';
 import { donasiAktif } from '../../lib/donasi';
 import { langs, useT, type Lang } from '../../i18n/ui';
@@ -161,13 +162,12 @@ const stats = lang === 'id'
       <div>
         <p class="eyebrow">{t('home.about.title')}</p>
         <h2 id="pengajar-h">{t('home.about.name')}</h2>
-      </div>
-      <div>
-        <p class="eyebrow">{lang === 'id' ? 'Kontak' : 'Contact'}</p>
+        <p class="eyebrow about-kontak" id="kontak">{lang === 'id' ? 'Kontak' : 'Contact'}</p>
         <h2>{t('home.contact.title')}</h2>
         <p>{t('home.contact.lead')}</p>
         <Contact lang={lang} />
       </div>
+      <div><FormKontak lang={lang} /></div>
     </div>
   </section>
 
